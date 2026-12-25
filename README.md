@@ -66,7 +66,8 @@ Scanning live Celo Mainnet ERC-8004 registrations (`0x8004A169FB4a3325136EB29fA0
 
 | Contract | Address |
 | --- | --- |
-| **CeloPreflightRegistry** | *(see `deployments/mainnet.json` after deploy)* |
+| **CeloPreflightRegistry** | `0xba5ea9218d11ba02ea2df7d1ed70e991843c252c` ([Celoscan](https://celoscan.io/address/0xba5ea9218d11ba02ea2df7d1ed70e991843c252c)) |
+| **ERC-8004 Agent ID** | `#10370` ([Registration Tx](https://celoscan.io/tx/0xee4249c6d622bd976a1633d68ba3e9705f1fa19100b00f72d61ab6f99513ce09)) |
 | **ERC-8004 Identity Registry** | `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432` |
 | **SelfAgentRegistry (SAID)** | `0xaC3DF9ABf80d0F5c020C06B04Cced27763355944` |
 | **SelfValidationRegistry** | `0x71a025e0e338EAbcB45154F8b8CA50b41e7A0577` |

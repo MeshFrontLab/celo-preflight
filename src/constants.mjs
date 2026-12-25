@@ -21,8 +21,8 @@ export const NETWORKS = {
       wcelo: "0x471EcE3750Da237f93B8E339c536989b8978a438",
     },
     x402Facilitator: "https://api.x402.celo.org",
-    // Updated after mainnet deployment by scripts/deploy.mjs
-    preflightRegistry: process.env.CELO_PREFLIGHT_REGISTRY || "",
+    // Live deployed CeloPreflightRegistry on Celo Mainnet (Chain ID 42220)
+    preflightRegistry: process.env.CELO_PREFLIGHT_REGISTRY || "0xba5ea9218d11ba02ea2df7d1ed70e991843c252c",
   },
   sepolia: {
     name: "Celo Sepolia Testnet",

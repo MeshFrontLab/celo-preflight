@@ -1,0 +1,18 @@
+{
+  "network": "mainnet",
+  "chainId": 42220,
+  "contractName": "CeloPreflightRegistry",
+  "address": "0xba5ea9218d11ba02ea2df7d1ed70e991843c252c",
+  "deployer": "0x103c353523209286f69c739430FAae4Ff93C4a41",
+  "deployTxHash": "0xa163f14f969dec329ee07a62d86f70c92b46c11f9006cfd8b40572bc875949d8",
+  "blockNumber": 86330686,
+  "gasUsed": "2038913",
+  "constructorArgs": [
+    "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+    "0xaC3DF9ABf80d0F5c020C06B04Cced27763355944",
+    "0xCa97f7586CF9De62B8ca516d7Ee25f6AEae5e109"
+  ],
+  "compiler": "0.8.28+commit.7893614a.Emscripten.clang",
+  "deployedAt": "2026-12-25T20:44:09.519Z",
+  "explorerUrl": "https://celoscan.io/address/0xba5ea9218d11ba02ea2df7d1ed70e991843c252c"
+}

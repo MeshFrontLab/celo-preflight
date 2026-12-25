@@ -1,0 +1,10 @@
+{
+  "network": "mainnet",
+  "chainId": 42220,
+  "erc8004Registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+  "agentId": 10370,
+  "owner": "0x103c353523209286f69c739430FAae4Ff93C4a41",
+  "registerTxHash": "0xee4249c6d622bd976a1633d68ba3e9705f1fa19100b00f72d61ab6f99513ce09",
+  "updateUriTxHash": "0x638a7cd83f8f25858d7761e97f1bc02fab75aa99fefb45bc11382289c7bf3228",
+  "registeredAt": "2026-12-25T20:45:07.747Z"
+}

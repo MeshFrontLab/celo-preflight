@@ -23,7 +23,7 @@ CeloPreflightRegistry.sol closes the runtime trust gap before an agent pays anot
 - Auto-invalidates on post-audit URI drift or ownership transfer
 - Enforces live SelfAgentRegistry (SAID) & Celo Agent Visa bitmasks on-chain so auditors cannot spoof human proof
 
-Contract on Celoscan: <PASTE_CELOSCAN_CONTRACT_URL>
+Contract on Celoscan: https://celoscan.io/address/0xba5ea9218d11ba02ea2df7d1ed70e991843c252c
 
 **Tweet 4/4:**
 Zero runtime npm dependencies. Works out of the box with Claude Code, Cursor, Codex, OpenClaw, and GitHub Actions:
