@@ -1,0 +1,189 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+4 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R] /Count 2 >>
+endobj
+5 0 obj
+<< /Length 5079 >>
+stream
+BT
+0.04 0.13 0.10 rg
+/F2 18 Tf 54 748 Td (Celo Preflight: Architecture & Security Brief) Tj
+0.22 0.42 0.35 rg
+/F1 10.5 Tf 1 0 0 1 54 724 Tm (Prezenti Season 3 Frontier Pool  |  MeshFrontLab \(Meshfront Ltd, Kaduna, Nigeria\)  |  Dec 2026) Tj
+0.06 0.25 0.18 rg
+/F2 12.5 Tf 1 0 0 1 54 696 Tm (1. Problem Observed on Live Celo Mainnet \(Chain ID 42220\)) Tj
+0.12 0.14 0.14 rg
+/F1 9.8 Tf 1 0 0 1 54 680 Tm (Celo has deployed core agent economy primitives on Mainnet: ERC-8004 Identity, Self Agent ID \(SAID\),) Tj
+0.12 0.14 0.14 rg
+/F1 9.8 Tf 1 0 0 1 54 666.5 Tm (Celo Agent Visa, x402 \(api.x402.celo.org\), and celopedia-skills. Scanning live ERC-8004 registrations) Tj
+0.12 0.14 0.14 rg
+/F1 9.8 Tf 1 0 0 1 54 653.0 Tm (\(0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\) immediately exposed real production defects:) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 639.5 Tm (- Agent #3 registered with a literal YOUR_USER/YOUR_REPO placeholder tokenURI.) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 626.0 Tm (- Agent #5 registered with comma-joined multi-domain hostnames that break standard HTTP/MCP clients.) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 612.5 Tm (- Agent #0 registered with agentId: null inside registrations[] \(unbackfilled minted ID\).) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 599.0 Tm (- Agent #1 uses custom gzip-compressed inline data URIs \(data:application/json;enc=gzip;base64\).) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 585.5 Tm (- Zero on-chain protection against post-audit URI drift before autonomous agents send x402 USDC/USDm.) Tj
+0.06 0.25 0.18 rg
+/F2 12.5 Tf 1 0 0 1 54 564.0 Tm (2. System Architecture \(Build-Time + On-Chain + Runtime MCP\)) Tj
+0.12 0.14 0.14 rg
+/F1 9.8 Tf 1 0 0 1 54 548.0 Tm (Celo Preflight extends MeshFrontLab's open-source zero-dependency agent utilities \(prompt-lint,) Tj
+0.12 0.14 0.14 rg
+/F1 9.8 Tf 1 0 0 1 54 534.5 Tm (secret-sweep, envguard, mapin\) into a three-layer Celo Mainnet verification primitive:) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 521.0 Tm (- Layer 1 \(Build-Time CLI & GitHub Action\): npx github:MeshFrontLab/celo-preflight audit . checks) Tj
+0.12 0.14 0.14 rg
+/F1 9.8 Tf 1 0 0 1 54 507.5 Tm (    SKILL.md/AGENTS.md prompt safety, leaked keys, .env parity, Alfajores deprecation, and live bytecode.) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 494.0 Tm (- Layer 2 \(On-Chain CeloPreflightRegistry.sol, solc 0.8.28\): Non-custodial attestation registry wired) Tj
+0.12 0.14 0.14 rg
+/F1 9.8 Tf 1 0 0 1 54 480.5 Tm (    directly to ERC-8004, SelfAgentRegistry \(SAID\), and Celo Agent Visa on Celo Mainnet.) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 467.0 Tm (- Layer 3 \(Runtime MCP Guard\): Zero-dep MCP 2024-11-05 stdio server \(verify_celo_counterparty,) Tj
+0.12 0.14 0.14 rg
+/F1 9.8 Tf 1 0 0 1 54 453.5 Tm (    audit_celo_agent, audit_celo_repo, verify_celo_skill_package\) for Claude Code, Cursor, Codex, OpenClaw.) Tj
+0.06 0.25 0.18 rg
+/F2 12.5 Tf 1 0 0 1 54 432.0 Tm (3. Smart Contract Security Invariants \(Non-Custodial\)) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 416.0 Tm (- Truthful On-Chain Bitmask Enforcement: Contract overrides CHECK_SELF_HUMAN_BACKED and) Tj
+0.12 0.14 0.14 rg
+/F1 9.8 Tf 1 0 0 1 54 402.5 Tm (    CHECK_AGENT_VISA_HOLDER from live balanceOf\(\) calls; auditors cannot spoof human-backed flags.) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 389.0 Tm (- Live Cross-Contract URI Drift Invalidation: verifyCounterparty\(\) re-reads live tokenURI\(agentId\)) Tj
+0.12 0.14 0.14 rg
+/F1 9.8 Tf 1 0 0 1 54 375.5 Tm (    from ERC-8004 and compares keccak256\(liveURI\) to attested uriHash \(rejects with REASON_URI_DRIFT=5\).) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 362.0 Tm (- Ownership Transfer Invalidation: Rejects immediately if ERC-8004 ownerOf\(\) changed \(code 4\).) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 348.5 Tm (- Permissionless vs Canonical Isolation: Anyone can publish third-party attestations without) Tj
+0.12 0.14 0.14 rg
+/F1 9.8 Tf 1 0 0 1 54 335.0 Tm (    overwriting trusted canonical records used by default counterparty checks.) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 321.5 Tm (- Zero Fund Custody: No payable methods, no ERC-20 approvals, immutable Celo registry pointers.) Tj
+0.06 0.25 0.18 rg
+/F2 12.5 Tf 1 0 0 1 54 300.0 Tm (4. Canonical Celo Mainnet Integrations) Tj
+0.10 0.20 0.16 rg
+/F3 8.8 Tf 1 0 0 1 64 284.0 Tm (ERC-8004 Identity:      0x8004A169FB4a3325136EB29fA0ceB6D2e539a432) Tj
+0.10 0.20 0.16 rg
+/F3 8.8 Tf 1 0 0 1 64 271.5 Tm (SelfAgentRegistry SAID: 0xaC3DF9ABf80d0F5c020C06B04Cced27763355944) Tj
+0.10 0.20 0.16 rg
+/F3 8.8 Tf 1 0 0 1 64 259.0 Tm (SelfValidationRegistry: 0x71a025e0e338EAbcB45154F8b8CA50b41e7A0577) Tj
+0.10 0.20 0.16 rg
+/F3 8.8 Tf 1 0 0 1 64 246.5 Tm (SelfReputationRegistry: 0x69Da18CF4Ac27121FD99cEB06e38c3DC78F363f4) Tj
+0.10 0.20 0.16 rg
+/F3 8.8 Tf 1 0 0 1 64 234.0 Tm (Celo Agent Visa:        0xCa97f7586CF9De62B8ca516d7Ee25f6AEae5e109) Tj
+0.45 0.50 0.48 rg /F1 8.5 Tf 1 0 0 1 54 36 Tm (MeshFrontLab / Meshfront Ltd  |  https://github.com/MeshFrontLab/celo-preflight  |  Prezenti Season 3 Frontier Pool) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 4685 >>
+stream
+BT
+0.04 0.13 0.10 rg
+/F2 18 Tf 54 748 Td (4-Month Grant Roadmap, Distribution & Budget) Tj
+0.22 0.42 0.35 rg
+/F1 10.5 Tf 1 0 0 1 54 724 Tm (Requested Grant: $15,000 USDm \(20% upfront after KYC/contract, 80% on verified Karma GAP milestones\)) Tj
+0.06 0.25 0.18 rg
+/F2 12.5 Tf 1 0 0 1 54 696 Tm (5. Already Shipped in V0.1.0 \(Open Source, MIT License\)) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 680 Tm (- CeloPreflightRegistry.sol compiled \(8,965B runtime\) with full local EVM test suite passing \(8/8\).) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 666.5 Tm (- Zero-dependency Node.js >=20 CLI, SDK, pure-JS Keccak-256 \(cross-tested vs viem\), and MCP server.) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 653.0 Tm (- Live static Celo Mainnet explorer reading directly from https://forno.celo.org.) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 639.5 Tm (- Reusable GitHub Action \(action.yml\) + Celopedia-compatible SKILL.md + CI workflow.) Tj
+0.06 0.25 0.18 rg
+/F2 12.5 Tf 1 0 0 1 54 618.0 Tm (6. 4-Month Milestone Plan \(Tracked on Karma GAP\)) Tj
+0.12 0.14 0.14 rg
+/F1 9.8 Tf 1 0 0 1 54 602.0 Tm (Milestone 1 \(Month 1\): Production npm Release, Deep Self & x402 Checks, Celopedia Integration) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 588.5 Tm (- Publish @meshfront/celo-preflight to npm and register reusable GitHub Marketplace Action.) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 575.0 Tm (- Integrate live SelfValidationRegistry \(freshness/blockAge\) and SelfReputationRegistry \(0-100 score\).) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 561.5 Tm (- Add deep x402 EIP-3009 payment requirement validator + USDC/USDm facilitator health checks.) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 548.0 Tm (- Submit SKILL.md verification integration PR to celo-org/celopedia-skills.) Tj
+0.12 0.14 0.14 rg
+/F1 9.8 Tf 1 0 0 1 54 528.5 Tm (Milestone 2 \(Months 2 to 3\): Automated Celo Mainnet Watchtower, Python SDK & Self ID Binding) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 515.0 Tm (- Run scheduled open-source watchtower auditing every newly registered Celo ERC-8004 agent.) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 501.5 Tm (- Emit automated on-chain revocation / URI-drift alerts when audited agents mutate endpoints.) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 488.0 Tm (- Ship Python SDK + drop-in x402 client guard middleware so paying agents verify before settling.) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 474.5 Tm (- Complete NFC biometric passport enrollment and bind MeshFrontLab auditor key to Self Agent ID.) Tj
+0.12 0.14 0.14 rg
+/F1 9.8 Tf 1 0 0 1 54 455.0 Tm (Milestone 3 \(Month 4\): Ecosystem Activation, Workshops & Completion Report) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 441.5 Tm (- Onboard 25+ verified Celo ERC-8004 agents and 10+ Celo SKILL.md/MCP repositories into CI/runtime.) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 428.0 Tm (- Deliver 2 hands-on Celo agent security workshops via Meshfront Learn / Celo Africa channels.) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 414.5 Tm (- Publish full completion report, public audit dataset, and on-chain metrics on Celo Forum & Karma GAP.) Tj
+0.06 0.25 0.18 rg
+/F2 12.5 Tf 1 0 0 1 54 393.0 Tm (7. Agent Distribution & Activation Strategy) Tj
+0.12 0.14 0.14 rg
+/F1 9.8 Tf 1 0 0 1 54 377.0 Tm (Agents discover infrastructure through machine-readable toolchains, not marketing banners:) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 363.5 Tm (- Zero-dependency npx execution \(proven across MeshFrontLab's prompt-lint, secret-sweep, envguard\).) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 350.0 Tm (- SKILL.md distribution inside celopedia-skills so coding agents invoke preflight automatically.) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 336.5 Tm (- MCP server + x402 client middleware so every paying agent checks CeloPreflightRegistry on-chain.) Tj
+0.06 0.25 0.18 rg
+/F2 12.5 Tf 1 0 0 1 54 315.0 Tm (8. Indicative Budget Allocation \($15,000 USDm\)) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 299.0 Tm (- Core protocol, smart contract v2, SDK \(TS + Python\), and MCP guard engineering: $9,000 USDm) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 285.5 Tm (- Automated Celo Mainnet watchtower infra, RPC/gas, and continuous auditing: $3,000 USDm) Tj
+0.12 0.14 0.14 rg
+/F1 9.6 Tf 1 0 0 1 66 272.0 Tm (- Documentation, Celopedia integration, developer workshops, and security review: $3,000 USDm) Tj
+0.12 0.14 0.14 rg
+/F1 9.8 Tf 1 0 0 1 54 258.5 Tm (Zero spend on token listings, liquidity, general marketing, or non-technical overhead.) Tj
+0.45 0.50 0.48 rg /F1 8.5 Tf 1 0 0 1 54 36 Tm (MeshFrontLab / Meshfront Ltd  |  https://github.com/MeshFrontLab/celo-preflight  |  Prezenti Season 3 Frontier Pool) Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Type /Catalog /Pages 4 0 R >>
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000154 00000 n 
+0000000222 00000 n 
+0000000285 00000 n 
+0000005416 00000 n 
+0000005562 00000 n 
+0000010299 00000 n 
+0000010445 00000 n 
+trailer
+<< /Size 10 /Root 9 0 R >>
+startxref
+10494
+%%EOF

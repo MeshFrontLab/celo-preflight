@@ -94,7 +94,7 @@
   <div class="wrap">
     <header>
       <div class="brand">
-        <img src="../assets/logo.svg" onerror="this.style.display='none'" alt="Celo Preflight logo" />
+        <img src="./logo.svg" onerror="this.style.display='none'" alt="Celo Preflight logo" />
         <div>
           <h1>Celo Preflight</h1>
           <small>ERC-8004 Counterparty Guard &amp; On-Chain Attestation Protocol by MeshFrontLab</small>
@@ -327,8 +327,16 @@ npx github:MeshFrontLab/celo-preflight mcp</div>
         document.getElementById("statNetwork").textContent = `Celo Mainnet (${chainId})`;
 
         if (CFG.preflightRegistry) {
-          // totalAgentAttestations() selector = 0x5c2046cc? We read via config length or RPC fallback
-          document.getElementById("statAttestations").textContent = String((CFG.recentTransactions || []).length);
+          try {
+            const [aHex, sHex] = await Promise.all([
+              rpc("eth_call", [{ to: CFG.preflightRegistry, data: "0x289f9906" }, "latest"]),
+              rpc("eth_call", [{ to: CFG.preflightRegistry, data: "0xfbfc73ca" }, "latest"]),
+            ]);
+            const totalOnChain = Number(BigInt(aHex || "0x0")) + Number(BigInt(sHex || "0x0"));
+            document.getElementById("statAttestations").textContent = `${totalOnChain} (live on-chain)`;
+          } catch {
+            document.getElementById("statAttestations").textContent = String((CFG.recentTransactions || []).length);
+          }
         }
       } catch (e) {
         document.getElementById("chainStatus").textContent = "RPC Offline: " + e.message;

@@ -39,6 +39,7 @@
     "verify:celoscan": "node scripts/verify-celoscan.mjs",
     "register:erc8004": "node scripts/register-erc8004.mjs",
     "attest:live": "node scripts/seed-real-attestations.mjs",
+    "launch:mainnet": "node scripts/launch-mainnet.mjs",
     "mcp": "node bin/celo-preflight.mjs mcp"
   },
   "keywords": [
