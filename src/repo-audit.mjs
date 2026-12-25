@@ -95,6 +95,10 @@ export async function auditRepository(targetDir, options = {}) {
   const skillFiles = [];
   const fileHashes = [];
 
+  const gitignorePath = path.join(rootDir, ".gitignore");
+  const gitignoreContent = fs.existsSync(gitignorePath) ? fs.readFileSync(gitignorePath, "utf8") : "";
+  const isEnvGitignored = /^\.env\b/m.test(gitignoreContent);
+
   for (const f of files) {
     const content = fs.readFileSync(f.full, "utf8");
     const isTestOrFixture = /(^|\/)(test|tests|fixtures|__tests__)\//i.test(f.rel);
@@ -142,8 +146,9 @@ export async function auditRepository(targetDir, options = {}) {
       }
     }
 
-    // Secret scanning (skip .env.example and test fixtures for intentional secret patterns)
-    if (!isEnvExample && !isTestOrFixture) {
+    // Secret scanning (skip .env.example, test fixtures, and properly gitignored local .env files)
+    const isSafelyGitignoredEnv = isEnvFile && !isEnvExample && isEnvGitignored;
+    if (!isEnvExample && !isTestOrFixture && !isSafelyGitignoredEnv) {
       for (const rule of SECRET_RULES) {
         rule.regex.lastIndex = 0;
         if (rule.regex.test(content)) {
@@ -188,10 +193,8 @@ export async function auditRepository(targetDir, options = {}) {
   // .env vs .env.example parity check (envguard pattern)
   const envPath = path.join(rootDir, ".env");
   const envExamplePath = path.join(rootDir, ".env.example");
-  const gitignorePath = path.join(rootDir, ".gitignore");
   if (fs.existsSync(envPath)) {
-    const gitignore = fs.existsSync(gitignorePath) ? fs.readFileSync(gitignorePath, "utf8") : "";
-    if (!/^\.env\b/m.test(gitignore)) {
+    if (!isEnvGitignored) {
       findings.push({
         severity: "error",
         category: "env",
