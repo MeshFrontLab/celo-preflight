@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1f1a"/>
+      <stop offset="100%" stop-color="#132e26"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fcff52"/>
+      <stop offset="100%" stop-color="#35d07f"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <rect x="20" y="20" width="472" height="472" rx="80" fill="none" stroke="#35d07f" stroke-opacity="0.28" stroke-width="4"/>
+  <!-- Shield outline -->
+  <path d="M256 76 L396 132 L396 254 C396 346 336 410 256 440 C176 410 116 346 116 254 L116 132 Z"
+        fill="#0f2922" stroke="url(#gold)" stroke-width="18" stroke-linejoin="round"/>
+  <!-- Inner telemetry grid nodes -->
+  <circle cx="176" cy="184" r="10" fill="#fcff52" opacity="0.85"/>
+  <circle cx="336" cy="184" r="10" fill="#35d07f" opacity="0.85"/>
+  <line x1="186" y1="184" x2="326" y2="184" stroke="#35d07f" stroke-opacity="0.35" stroke-width="4" stroke-dasharray="8 8"/>
+  <!-- Crisp preflight check mark -->
+  <path d="M188 262 L238 312 L332 214" fill="none" stroke="url(#gold)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Subtle Celo 8004 tag -->
+  <rect x="176" y="366" width="160" height="34" rx="17" fill="#163c31" stroke="#35d07f" stroke-opacity="0.55" stroke-width="2"/>
+  <text x="256" y="389" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700" fill="#fcff52" letter-spacing="2">8004 GUARD</text>
+</svg>

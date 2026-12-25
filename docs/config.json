@@ -1,0 +1,14 @@
+{
+  "chainId": 42220,
+  "rpcUrl": "https://forno.celo.org",
+  "explorerUrl": "https://celoscan.io",
+  "preflightRegistry": "",
+  "deployTxHash": "",
+  "erc8004Registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+  "selfAgentRegistry": "0xaC3DF9ABf80d0F5c020C06B04Cced27763355944",
+  "selfValidationRegistry": "0x71a025e0e338EAbcB45154F8b8CA50b41e7A0577",
+  "selfReputationRegistry": "0x69Da18CF4Ac27121FD99cEB06e38c3DC78F363f4",
+  "agentVisaRegistry": "0xCa97f7586CF9De62B8ca516d7Ee25f6AEae5e109",
+  "sampleAgentIds": [0, 1, 2, 3, 4, 5, 10, 15, 20],
+  "recentTransactions": []
+}

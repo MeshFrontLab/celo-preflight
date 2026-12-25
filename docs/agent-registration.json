@@ -1,0 +1,30 @@
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "name": "Celo Preflight Verifier",
+  "description": "Zero-dependency preflight security verifier, MCP counterparty guard, and on-chain attestation protocol for Celo ERC-8004 agents, Self Agent ID, x402 endpoints, and SKILL.md packages. Built by MeshFrontLab.",
+  "image": "https://raw.githubusercontent.com/MeshFrontLab/celo-preflight/main/assets/logo.png",
+  "version": "0.1.0",
+  "url": "https://meshfrontlab.github.io/celo-preflight/",
+  "active": true,
+  "x402Support": false,
+  "services": [
+    {
+      "name": "web",
+      "endpoint": "https://meshfrontlab.github.io/celo-preflight/",
+      "version": "0.1.0"
+    },
+    {
+      "name": "MCP",
+      "endpoint": "https://github.com/MeshFrontLab/celo-preflight",
+      "version": "2024-11-05"
+    }
+  ],
+  "capabilities": [
+    "erc8004-preflight-audit",
+    "self-agent-id-verification",
+    "x402-header-validation",
+    "skill-md-supply-chain-attestation",
+    "uri-drift-detection"
+  ],
+  "registrations": []
+}

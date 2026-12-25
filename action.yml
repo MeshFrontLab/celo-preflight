@@ -1,0 +1,29 @@
+name: "Celo Preflight Check"
+description: "Audit Celo AI agent repositories, SKILL.md configs, secrets, and Celo Mainnet contract addresses in CI."
+branding:
+  icon: "shield"
+  color: "green"
+inputs:
+  directory:
+    description: "Directory to audit"
+    required: false
+    default: "."
+  network:
+    description: "Target Celo network (mainnet or sepolia)"
+    required: false
+    default: "mainnet"
+  offline:
+    description: "Skip live RPC bytecode checks"
+    required: false
+    default: "false"
+runs:
+  using: "composite"
+  steps:
+    - name: Run Celo Preflight Audit
+      shell: bash
+      run: |
+        ARGS="audit ${{ inputs.directory }} --network ${{ inputs.network }}"
+        if [ "${{ inputs.offline }}" = "true" ]; then
+          ARGS="$ARGS --offline"
+        fi
+        node "${{ github.action_path }}/bin/celo-preflight.mjs" $ARGS

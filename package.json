@@ -1,0 +1,65 @@
+{
+  "name": "@meshfront/celo-preflight",
+  "version": "0.1.0",
+  "description": "Zero-dependency preflight verifier, MCP counterparty guard, and on-chain attestation protocol for Celo ERC-8004, Self Agent ID, x402, and SKILL.md agents.",
+  "license": "MIT",
+  "author": "Genesis Solomon <genesissolomon17@yahoo.com> (https://meshfrontlab.com)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MeshFrontLab/celo-preflight.git"
+  },
+  "homepage": "https://github.com/MeshFrontLab/celo-preflight",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "celo-preflight": "./bin/celo-preflight.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./mcp": "./src/mcp-server.mjs",
+    "./celo": "./src/celo-chain.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "contracts/",
+    "artifacts/",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "compile": "node scripts/compile.mjs",
+    "test": "node --test test/*.test.mjs",
+    "audit:self": "node bin/celo-preflight.mjs audit .",
+    "deploy:sepolia": "node scripts/deploy.mjs --network sepolia",
+    "deploy:mainnet": "node scripts/deploy.mjs --network mainnet",
+    "verify:celoscan": "node scripts/verify-celoscan.mjs",
+    "register:erc8004": "node scripts/register-erc8004.mjs",
+    "attest:live": "node scripts/seed-real-attestations.mjs",
+    "mcp": "node bin/celo-preflight.mjs mcp"
+  },
+  "keywords": [
+    "celo",
+    "erc-8004",
+    "self-protocol",
+    "self-agent-id",
+    "x402",
+    "mcp",
+    "ai-agents",
+    "skill-md",
+    "attestation",
+    "preflight",
+    "security"
+  ],
+  "devDependencies": {
+    "@ethereumjs/common": "^10.2.0",
+    "@ethereumjs/tx": "^10.2.0",
+    "@ethereumjs/util": "^10.2.0",
+    "@ethereumjs/vm": "^10.2.0",
+    "solc": "^0.8.28",
+    "viem": "^2.58.15"
+  }
+}

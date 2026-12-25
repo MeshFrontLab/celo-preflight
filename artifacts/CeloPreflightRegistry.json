@@ -1,0 +1,1448 @@
+{
+  "contractName": "CeloPreflightRegistry",
+  "compiler": "0.8.28+commit.7893614a.Emscripten.clang",
+  "settings": {
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    },
+    "evmVersion": "paris",
+    "viaIR": true,
+    "outputSelection": {
+      "*": {
+        "*": [
+          "abi",
+          "evm.bytecode.object",
+          "evm.deployedBytecode.object",
+          "metadata"
+        ]
+      }
+    }
+  },
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_erc8004Registry",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "_selfAgentRegistry",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "_agentVisaRegistry",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "agentId",
+          "type": "uint256"
+        }
+      ],
+      "name": "AgentNotRegistered",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "AttestationNotFound",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "EmptyBatch",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "EmptyHash",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "NotAdmin",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "NotAttestationAuditor",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint8",
+          "name": "score",
+          "type": "uint8"
+        }
+      ],
+      "name": "ScoreOutOfRange",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "ZeroAddress",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "previousAdmin",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "newAdmin",
+          "type": "address"
+        }
+      ],
+      "name": "AdminTransferred",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "agentId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "auditor",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "name": "AgentAttestationRevoked",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "agentId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "auditor",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "attestedOwner",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes32",
+          "name": "uriHash",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes32",
+          "name": "manifestHash",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes32",
+          "name": "reportHash",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint32",
+          "name": "checksBitmap",
+          "type": "uint32"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint8",
+          "name": "score",
+          "type": "uint8"
+        },
+        {
+          "indexed": false,
+          "internalType": "bool",
+          "name": "humanBacked",
+          "type": "bool"
+        },
+        {
+          "indexed": false,
+          "internalType": "bool",
+          "name": "canonical",
+          "type": "bool"
+        }
+      ],
+      "name": "AgentPreflightAttested",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "skillIdHash",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "auditor",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "name": "SkillAttestationRevoked",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "skillIdHash",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "auditor",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "skillIdentifier",
+          "type": "string"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "version",
+          "type": "string"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes32",
+          "name": "contentHash",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes32",
+          "name": "reportHash",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint32",
+          "name": "checksBitmap",
+          "type": "uint32"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint8",
+          "name": "score",
+          "type": "uint8"
+        },
+        {
+          "indexed": false,
+          "internalType": "bool",
+          "name": "canonical",
+          "type": "bool"
+        }
+      ],
+      "name": "SkillPackageAttested",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "auditor",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "bool",
+          "name": "trusted",
+          "type": "bool"
+        }
+      ],
+      "name": "TrustedAuditorUpdated",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "CHECK_AGENT_VISA_HOLDER",
+      "outputs": [
+        {
+          "internalType": "uint32",
+          "name": "",
+          "type": "uint32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "CHECK_CELO_CONTRACTS_VERIFIED",
+      "outputs": [
+        {
+          "internalType": "uint32",
+          "name": "",
+          "type": "uint32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "CHECK_ENDPOINTS_REACHABLE",
+      "outputs": [
+        {
+          "internalType": "uint32",
+          "name": "",
+          "type": "uint32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "CHECK_ERC8004_REGISTERED",
+      "outputs": [
+        {
+          "internalType": "uint32",
+          "name": "",
+          "type": "uint32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "CHECK_NO_SECRET_LEAKS",
+      "outputs": [
+        {
+          "internalType": "uint32",
+          "name": "",
+          "type": "uint32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "CHECK_SELF_HUMAN_BACKED",
+      "outputs": [
+        {
+          "internalType": "uint32",
+          "name": "",
+          "type": "uint32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "CHECK_SKILL_PROMPT_SAFE",
+      "outputs": [
+        {
+          "internalType": "uint32",
+          "name": "",
+          "type": "uint32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "CHECK_URI_PAYLOAD_DECODABLE",
+      "outputs": [
+        {
+          "internalType": "uint32",
+          "name": "",
+          "type": "uint32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "CHECK_URI_SCHEMA_VALID",
+      "outputs": [
+        {
+          "internalType": "uint32",
+          "name": "",
+          "type": "uint32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "CHECK_X402_COMPLIANT",
+      "outputs": [
+        {
+          "internalType": "uint32",
+          "name": "",
+          "type": "uint32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "REASON_AGENT_NOT_REGISTERED",
+      "outputs": [
+        {
+          "internalType": "uint8",
+          "name": "",
+          "type": "uint8"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "REASON_EXPIRED",
+      "outputs": [
+        {
+          "internalType": "uint8",
+          "name": "",
+          "type": "uint8"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "REASON_MISSING_CHECKS",
+      "outputs": [
+        {
+          "internalType": "uint8",
+          "name": "",
+          "type": "uint8"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "REASON_MISSING_HUMAN_PROOF",
+      "outputs": [
+        {
+          "internalType": "uint8",
+          "name": "",
+          "type": "uint8"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "REASON_NO_ATTESTATION",
+      "outputs": [
+        {
+          "internalType": "uint8",
+          "name": "",
+          "type": "uint8"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "REASON_OWNER_CHANGED",
+      "outputs": [
+        {
+          "internalType": "uint8",
+          "name": "",
+          "type": "uint8"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "REASON_REVOKED",
+      "outputs": [
+        {
+          "internalType": "uint8",
+          "name": "",
+          "type": "uint8"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "REASON_SCORE_TOO_LOW",
+      "outputs": [
+        {
+          "internalType": "uint8",
+          "name": "",
+          "type": "uint8"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "REASON_URI_DRIFT",
+      "outputs": [
+        {
+          "internalType": "uint8",
+          "name": "",
+          "type": "uint8"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "STATUS_OK",
+      "outputs": [
+        {
+          "internalType": "uint8",
+          "name": "",
+          "type": "uint8"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "admin",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "agentVisaRegistry",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "agentId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "manifestHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "reportHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint32",
+          "name": "checksBitmap",
+          "type": "uint32"
+        },
+        {
+          "internalType": "uint8",
+          "name": "score",
+          "type": "uint8"
+        }
+      ],
+      "name": "attestAgent",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "liveUriHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bool",
+          "name": "humanBacked",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "string",
+          "name": "skillIdentifier",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "version",
+          "type": "string"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "contentHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "reportHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint32",
+          "name": "checksBitmap",
+          "type": "uint32"
+        },
+        {
+          "internalType": "uint8",
+          "name": "score",
+          "type": "uint8"
+        }
+      ],
+      "name": "attestSkillPackage",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "skillIdHash",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint256",
+              "name": "agentId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "manifestHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "reportHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint32",
+              "name": "checksBitmap",
+              "type": "uint32"
+            },
+            {
+              "internalType": "uint8",
+              "name": "score",
+              "type": "uint8"
+            }
+          ],
+          "internalType": "struct CeloPreflightRegistry.BatchAgentInput[]",
+          "name": "items",
+          "type": "tuple[]"
+        }
+      ],
+      "name": "batchAttestAgents",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "erc8004Registry",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "agentId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "auditor",
+          "type": "address"
+        }
+      ],
+      "name": "getAgentAttestationByAuditor",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "address",
+              "name": "auditor",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "attestedOwner",
+              "type": "address"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "uriHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "manifestHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "reportHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint32",
+              "name": "checksBitmap",
+              "type": "uint32"
+            },
+            {
+              "internalType": "uint8",
+              "name": "score",
+              "type": "uint8"
+            },
+            {
+              "internalType": "uint64",
+              "name": "attestedAt",
+              "type": "uint64"
+            },
+            {
+              "internalType": "bool",
+              "name": "humanBackedAtAudit",
+              "type": "bool"
+            },
+            {
+              "internalType": "bool",
+              "name": "hasVisaAtAudit",
+              "type": "bool"
+            },
+            {
+              "internalType": "bool",
+              "name": "revoked",
+              "type": "bool"
+            }
+          ],
+          "internalType": "struct CeloPreflightRegistry.AgentAttestation",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "agentId",
+          "type": "uint256"
+        }
+      ],
+      "name": "getCanonicalAgentAttestation",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "address",
+              "name": "auditor",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "attestedOwner",
+              "type": "address"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "uriHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "manifestHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "reportHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint32",
+              "name": "checksBitmap",
+              "type": "uint32"
+            },
+            {
+              "internalType": "uint8",
+              "name": "score",
+              "type": "uint8"
+            },
+            {
+              "internalType": "uint64",
+              "name": "attestedAt",
+              "type": "uint64"
+            },
+            {
+              "internalType": "bool",
+              "name": "humanBackedAtAudit",
+              "type": "bool"
+            },
+            {
+              "internalType": "bool",
+              "name": "hasVisaAtAudit",
+              "type": "bool"
+            },
+            {
+              "internalType": "bool",
+              "name": "revoked",
+              "type": "bool"
+            }
+          ],
+          "internalType": "struct CeloPreflightRegistry.AgentAttestation",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "string",
+          "name": "skillIdentifier",
+          "type": "string"
+        }
+      ],
+      "name": "getCanonicalSkillAttestation",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "address",
+              "name": "auditor",
+              "type": "address"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "contentHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "reportHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint32",
+              "name": "checksBitmap",
+              "type": "uint32"
+            },
+            {
+              "internalType": "uint8",
+              "name": "score",
+              "type": "uint8"
+            },
+            {
+              "internalType": "uint64",
+              "name": "attestedAt",
+              "type": "uint64"
+            },
+            {
+              "internalType": "bool",
+              "name": "revoked",
+              "type": "bool"
+            },
+            {
+              "internalType": "string",
+              "name": "version",
+              "type": "string"
+            }
+          ],
+          "internalType": "struct CeloPreflightRegistry.SkillAttestation",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "agentId",
+          "type": "uint256"
+        }
+      ],
+      "name": "inspectLiveAgentIdentity",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "registered",
+          "type": "bool"
+        },
+        {
+          "internalType": "address",
+          "name": "owner",
+          "type": "address"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "currentUriHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bool",
+          "name": "humanBacked",
+          "type": "bool"
+        },
+        {
+          "internalType": "bool",
+          "name": "hasAgentVisa",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "agentId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "string",
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "name": "revokeAgentAttestation",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "string",
+          "name": "skillIdentifier",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "name": "revokeSkillAttestation",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "selfAgentRegistry",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "auditor",
+          "type": "address"
+        },
+        {
+          "internalType": "bool",
+          "name": "trusted",
+          "type": "bool"
+        }
+      ],
+      "name": "setTrustedAuditor",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "totalAgentAttestations",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "totalSkillAttestations",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "newAdmin",
+          "type": "address"
+        }
+      ],
+      "name": "transferAdmin",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "trustedAuditors",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "agentId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint8",
+          "name": "minScore",
+          "type": "uint8"
+        },
+        {
+          "internalType": "uint32",
+          "name": "requiredChecksMask",
+          "type": "uint32"
+        },
+        {
+          "internalType": "uint64",
+          "name": "maxAgeSeconds",
+          "type": "uint64"
+        },
+        {
+          "internalType": "bool",
+          "name": "requireHumanProof",
+          "type": "bool"
+        }
+      ],
+      "name": "verifyCounterparty",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "safe",
+          "type": "bool"
+        },
+        {
+          "internalType": "uint8",
+          "name": "reasonCode",
+          "type": "uint8"
+        },
+        {
+          "components": [
+            {
+              "internalType": "address",
+              "name": "auditor",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "attestedOwner",
+              "type": "address"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "uriHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "manifestHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "reportHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint32",
+              "name": "checksBitmap",
+              "type": "uint32"
+            },
+            {
+              "internalType": "uint8",
+              "name": "score",
+              "type": "uint8"
+            },
+            {
+              "internalType": "uint64",
+              "name": "attestedAt",
+              "type": "uint64"
+            },
+            {
+              "internalType": "bool",
+              "name": "humanBackedAtAudit",
+              "type": "bool"
+            },
+            {
+              "internalType": "bool",
+              "name": "hasVisaAtAudit",
+              "type": "bool"
+            },
+            {
+              "internalType": "bool",
+              "name": "revoked",
+              "type": "bool"
+            }
+          ],
+          "internalType": "struct CeloPreflightRegistry.AgentAttestation",
+          "name": "attestation",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "agentId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "auditor",
+          "type": "address"
+        },
+        {
+          "internalType": "uint8",
+          "name": "minScore",
+          "type": "uint8"
+        },
+        {
+          "internalType": "uint32",
+          "name": "requiredChecksMask",
+          "type": "uint32"
+        },
+        {
+          "internalType": "uint64",
+          "name": "maxAgeSeconds",
+          "type": "uint64"
+        },
+        {
+          "internalType": "bool",
+          "name": "requireHumanProof",
+          "type": "bool"
+        }
+      ],
+      "name": "verifyCounterpartyByAuditor",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "safe",
+          "type": "bool"
+        },
+        {
+          "internalType": "uint8",
+          "name": "reasonCode",
+          "type": "uint8"
+        },
+        {
+          "components": [
+            {
+              "internalType": "address",
+              "name": "auditor",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "attestedOwner",
+              "type": "address"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "uriHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "manifestHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "reportHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint32",
+              "name": "checksBitmap",
+              "type": "uint32"
+            },
+            {
+              "internalType": "uint8",
+              "name": "score",
+              "type": "uint8"
+            },
+            {
+              "internalType": "uint64",
+              "name": "attestedAt",
+              "type": "uint64"
+            },
+            {
+              "internalType": "bool",
+              "name": "humanBackedAtAudit",
+              "type": "bool"
+            },
+            {
+              "internalType": "bool",
+              "name": "hasVisaAtAudit",
+              "type": "bool"
+            },
+            {
+              "internalType": "bool",
+              "name": "revoked",
+              "type": "bool"
+            }
+          ],
+          "internalType": "struct CeloPreflightRegistry.AgentAttestation",
+          "name": "attestation",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "string",
+          "name": "skillIdentifier",
+          "type": "string"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "expectedContentHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint8",
+          "name": "minScore",
+          "type": "uint8"
+        },
+        {
+          "internalType": "uint32",
+          "name": "requiredChecksMask",
+          "type": "uint32"
+        }
+      ],
+      "name": "verifySkillPackage",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "valid",
+          "type": "bool"
+        },
+        {
+          "components": [
+            {
+              "internalType": "address",
+              "name": "auditor",
+              "type": "address"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "contentHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "reportHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint32",
+              "name": "checksBitmap",
+              "type": "uint32"
+            },
+            {
+              "internalType": "uint8",
+              "name": "score",
+              "type": "uint8"
+            },
+            {
+              "internalType": "uint64",
+              "name": "attestedAt",
+              "type": "uint64"
+            },
+            {
+              "internalType": "bool",
+              "name": "revoked",
+              "type": "bool"
+            },
+            {
+              "internalType": "string",
+              "name": "version",
+              "type": "string"
+            }
+          ],
+          "internalType": "struct CeloPreflightRegistry.SkillAttestation",
+          "name": "attestation",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x60e03461013557601f61246a38819003918201601f19168301916001600160401b0383118484101761013a578084926060946040528339810103126101355761004781610150565b90610060604061005960208401610150565b9201610150565b916001600160a01b038116156101245760805260a05260c0523360018060a01b031960005416176000553360005260036020526040600020600160ff19825416179055604051600181527f01b2e3b41e74046014de2cee0271cefdbd37a03ffa73d7f1641f2fa5fa8ecacc60203392a2604051612305908161016582396080518181816111640152611f27015260a0518181816102b0015281816113ea01528181611b0e01526121ff015260c051818181610957015281816114150152611b3b0152f35b63d92e233d60e01b60005260046000fd5b600080fd5b634e487b7160e01b600052604160045260246000fd5b51906001600160a01b03821682036101355756fe6080604052600436101561001257600080fd5b60003560e01c8063034521d5146114bc57806303c17f4f1461147e5780630bc963a61461143f5780631bf50b7d1461138d578063233a631014611371578063289f9906146113535780633a6835431461123a5780634484ccdd1461121d578063490c133a1461120157806349d7f201146111935780635c30a8e11461114e57806362bb582e146110cc5780636d301f38146110b05780636e293ef7146105285780636e42cc3e14611094578063733ae0d914610a6457806375829def146109ed5780637b6ecf47146109a357806380dc2062146109865780638303b43714610941578063894d99cf1461092557806390a9a7481461082f578063918de350146102df57806397d911aa146102fb578063a1ce0d0514610813578063ad7aae4a146106e0578063b2baa7b614610560578063b9ab4fdb14610544578063c90adf7514610528578063d3a2252a146103c9578063d4f0ba1414610317578063da09b540146102fb578063dcf92bf0146102df578063dd5df24e1461022b578063de7b199c1461029a578063e4fdf20b1461027e578063eaa52d8814610262578063f176e9c114610247578063f80428d41461022b578063f851a440146102025763fbfc73ca146101df57600080fd5b346101fd5760003660031901126101fd576020600254604051908152f35b600080fd5b346101fd5760003660031901126101fd576000546040516001600160a01b039091168152602090f35b346101fd5760003660031901126101fd57602060405160088152f35b346101fd5760003660031901126101fd576020604051818152f35b346101fd5760003660031901126101fd57602060405160008152f35b346101fd5760003660031901126101fd57602060405160068152f35b346101fd5760003660031901126101fd576040517f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03168152602090f35b346101fd5760003660031901126101fd57602060405160018152f35b346101fd5760003660031901126101fd57602060405160028152f35b346101fd5760403660031901126101fd5761033061161e565b602435908115158092036101fd576000546001600160a01b031633036103b8576001600160a01b03169081156103a75760207f01b2e3b41e74046014de2cee0271cefdbd37a03ffa73d7f1641f2fa5fa8ecacc918360005260038252604060002060ff1981541660ff8316179055604051908152a2005b63d92e233d60e01b60005260046000fd5b637bfa4b9f60e01b60005260046000fd5b346101fd5760403660031901126101fd576004356001600160401b0381116101fd576103f990369060040161164a565b6024356001600160401b0381116101fd5761041b61042591369060040161164a565b93909236916118a0565b6020815191012090816000526006602052604060002060018060a01b0333166000526020526003604060002001908154906001600160401b038260281c16156105175760ff60681b19909116600160681b17909155600082815260076020526040902080547f482cc2bd3d3dcf508e513b11ec09c89b0f0736eda883d0bf7434aa86c3a6ee1d926104df9290916001600160a01b03163314806104fe575b6104e4575b506040519182916020835233966020840191611821565b0390a3005b600301805460ff60681b1916600160681b179055856104c8565b506001600160401b03600382015460281c1615156104c3565b63120a2e7760e01b60005260046000fd5b346101fd5760003660031901126101fd57602060405160048152f35b346101fd5760003660031901126101fd57602060405160098152f35b346101fd5760203660031901126101fd576004356001600160401b0381116101fd576105936105a391369060040161164a565b61059b611842565b5036916118a0565b60208151910120600052600760205260406000206004604051916105c683611792565b60018060a01b038154168352600181015460208401526002810154604084015260ff600382015463ffffffff81166060860152818160201c1660808601526001600160401b038160281c1660a086015260681c16151560c08401520190604051600092805490610635826118d7565b80845291600181169081156106b8575060011461067b575b505061065e816106779403826117ae565b60e08201526040519182916020835260208301906116bd565b0390f35b90935060005260206000206000905b8482106106a257508101602001925061065e8161064d565b600181602092548385870101520191019061068a565b6106779650849250602091509261065e9360ff191682840152151560051b820101945061064d565b346101fd5760c03660031901126101fd576004356106fc611634565b610704611677565b61070c611687565b608435906001600160401b03821682036101fd5760a4359283151584036101fd576106779560406108049661073f6117cf565b508260005260046020528160002060009160018060a01b03168252602052209060ff60056040519361077085611776565b60018060a01b03815416855260018060a01b036001820154166020860152600281015460408601526003810154606086015260048101546080860152015463ffffffff811660a0850152818160201c1660c08501526001600160401b038160281c1660e0850152818160681c161515610100850152818160701c16151561012085015260781c16151561014083015261213c565b60409391935193849384611750565b346101fd5760003660031901126101fd57602060405160408152f35b346101fd5760403660031901126101fd57610160604061084d611634565b6108556117cf565b5060043560005260046020528160002060009160018060a01b031682526020522060ff60056040519261088784611776565b60018060a01b03815416845260018060a01b036001820154166020850152600281015460408501526003810154606085015260048101546080850152015463ffffffff811660a0840152818160201c1660c08401526001600160401b038160281c1660e0840152818160681c161515610100840152818160701c16151561012084015260781c1615156101408201526109236040518092611588565bf35b346101fd5760003660031901126101fd57602060405160808152f35b346101fd5760003660031901126101fd576040517f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03168152602090f35b346101fd5760003660031901126101fd5760206040516101008152f35b346101fd5760a03660031901126101fd576109bc611687565b6084359060ff821682036101fd576040916109df91604435602435600435611adb565b825191825215156020820152f35b346101fd5760203660031901126101fd57610a0661161e565b600054906001600160a01b03821690338290036103b8576001600160a01b03169182156103a7576001600160a01b031916821760009081557ff8ccb027dfcd135e000e9d45e6cc2d662578a8825d4c45b5e32e0adf67e79ec69080a3005b346101fd5760c03660031901126101fd576004356001600160401b0381116101fd57610a9490369060040161164a565b906024356001600160401b0381116101fd57610ab490369060040161164a565b9190926084359163ffffffff831683036101fd5760a43560ff811681036101fd57606460ff82161161107c576044351561106357610af33684846118a0565b602081519101209485158015611074575b6110635733600052600360205260ff6040600020541692604051610b2781611792565b3381526044356020820152606435604082015263ffffffff8716606082015260ff841660808201526001600160401b03421660a0820152600060c0820152610b7036848b6118a0565b60e08201526000888152600660209081526040808320338452825291829020835181546001600160a01b0319166001600160a01b039091161781558184015160018201559183015160028301556060830151600383018054608086015160a087015160c088015160289190911b67ffffffffffffffff60281b169190951b64ff000000001663ffffffff9094166001600160701b031990921691909117929092179190911791151560681b60ff60681b1691909117905560e08201519081516001600160401b038111610f79578792610c4c60048401546118d7565b601f811161100c575b50602090601f8311600114610f9a576004929160009183610f8f575b50508160011b916000199060031b1c1916179101555b610d1e575b5086949263ffffffff610cec60209a7f3795480d00af40bcc5b6c11c2de197e5e61ed86f1cb67dfb0cd56cf1d69545f39795610cdf60ff966001600254016002556040519960e08b5260e08b0191611821565b918883038e8a0152611821565b97604435604087015260643560608701521660808501521660a0830152151560c08201528033940390a3604051908152f35b600088815260076020908152604091829020835181546001600160a01b0319166001600160a01b039091161781558382015160018201559183015160028301556060830151600383018054608086015160a087015160c088015160289190911b67ffffffffffffffff60281b169190951b64ff000000001663ffffffff9094166001600160701b031990921691909117929092179190911791151560681b60ff60681b169190911790559598959060e001518051906001600160401b038211610f7957610dee60048401546118d7565b601f8111610f2e575b509160209a9593918a9795938c90601f8311600114610e845763ffffffff94610cec946004857f3795480d00af40bcc5b6c11c2de197e5e61ed86f1cb67dfb0cd56cf1d69545f39d9e9660ff9b9a96610cdf96600092610e79575b50508160011b916000199060031b1c1916179101555b9650509597509a5050509294610c8c565b015190503880610e52565b99949392919060048301600052806000209a60005b601f1984168110610f1457509360ff97969360046001857f3795480d00af40bcc5b6c11c2de197e5e61ed86f1cb67dfb0cd56cf1d69545f39e9f610cdf96610cec9a63ffffffff9c99601f19811610610efb575b505050811b01910155610e68565b015160001960f88460031b161c19169055388080610eed565b828201518d556001909c019b8e9b50918f01918f01610e99565b600484016000526020600020601f840160051c81019160208510610f6f575b601f0160051c01905b818110610f635750610df7565b60008155600101610f56565b9091508190610f4d565b634e487b7160e01b600052604160045260246000fd5b015190508e80610c71565b9060048401600052806000209160005b601f1985168110610ff15750918391600193600495601f19811610610fd8575b505050811b01910155610c87565b015160001960f88460031b161c191690558e8080610fca565b8183015184558b965060019093019260209283019201610faa565b9091929350600484016000526020600020601f840160051c81016020851061105c575b908a95949392915b601f830160051c8201811061104d575050610c55565b600081558b9650600101611037565b508061102f565b631c37cddf60e21b60005260046000fd5b508315610b04565b60ff90632d6270c560e21b6000521660045260246000fd5b346101fd5760003660031901126101fd57602060405160058152f35b346101fd5760003660031901126101fd57602060405160108152f35b346101fd5760a03660031901126101fd5760243560043560ff821682036101fd5760443563ffffffff811681036101fd576064356001600160401b03811681036101fd576084359182151583036101fd57610677946108049461112d6117cf565b5080600052600560205260406000209060ff60056040519361077085611776565b346101fd5760003660031901126101fd576040517f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03168152602090f35b346101fd5760803660031901126101fd576004356001600160401b0381116101fd576111c66111e291369060040161164a565b906111cf611677565b906111d8611687565b9260243591611911565b90610677604051928392151583526040602084015260408301906116bd565b346101fd5760003660031901126101fd57602060405160038152f35b346101fd5760003660031901126101fd5760206040516102008152f35b346101fd5760403660031901126101fd576004356024356001600160401b0381116101fd5761126d90369060040161164a565b9190816000526004602052604060002060018060a01b0333166000526020526005604060002001908154906001600160401b038260281c16156105175760ff60781b19909116600160781b17909155600082815260056020526040902080547fc62b5bcb4e0f1f6befabc133b9621bb66300d91c46a956dc090c31b65f39d7c3926104df9290916001600160a01b031633148061133a575b61132057506040519182916020835233966020840191611821565b600501805460ff60781b1916600160781b179055856104c8565b506001600160401b03600582015460281c161515611305565b346101fd5760003660031901126101fd576020600154604051908152f35b346101fd5760003660031901126101fd57602060405160078152f35b346101fd5760203660031901126101fd5760a06000806113ae600435611f11565b908294926113e0575b6040519415158552600180871b0316602085015260408401521515606083015215156080820152f35b9250905061140e827f0000000000000000000000000000000000000000000000000000000000000000612096565b90611439837f0000000000000000000000000000000000000000000000000000000000000000612096565b926113b7565b346101fd5760203660031901126101fd576001600160a01b0361146061161e565b166000526003602052602060ff604060002054166040519015158152f35b346101fd5760203660031901126101fd576114976117cf565b506004356000526005602052610160604060002060ff60056040519261088784611776565b346101fd5760203660031901126101fd576004356001600160401b0381116101fd57366023820112156101fd5780600401356001600160401b0381116101fd5736602460a08302840101116101fd5780156115775760005b8181101561157557600060a08202840160848101359063ffffffff821682036115715760a48101359260ff8416840361156e575091611566918360646001969501359060246044820135910135611adb565b505001611514565b80fd5b8280fd5b005b63c2e5347d60e01b60005260046000fd5b610140809160018060a01b03815116845260018060a01b03602082015116602085015260408101516040850152606081015160608501526080810151608085015263ffffffff60a08201511660a085015260ff60c08201511660c08501526001600160401b0360e08201511660e08501526101008101511515610100850152610120810151151561012085015201511515910152565b600435906001600160a01b03821682036101fd57565b602435906001600160a01b03821682036101fd57565b9181601f840112156101fd578235916001600160401b0383116101fd57602083818601950101116101fd57565b6044359060ff821682036101fd57565b6064359063ffffffff821682036101fd57565b60005b8381106116ad5750506000910152565b818101518382015260200161169d565b9060e06101209260018060a01b038151168352602081015160208401526040810151604084015263ffffffff606082015116606084015260ff60808201511660808401526001600160401b0360a08201511660a084015260c0810151151560c0840152015161010060e083015261174481518092816101008601526020868601910161169a565b601f01601f1916010190565b60409060ff61177494969593966101a0830197151583521660208201520190611588565b565b61016081019081106001600160401b03821117610f7957604052565b61010081019081106001600160401b03821117610f7957604052565b90601f801991011681019081106001600160401b03821117610f7957604052565b604051906117dc82611776565b6000610140838281528260208201528260408201528260608201528260808201528260a08201528260c08201528260e082015282610100820152826101208201520152565b908060209392818452848401376000828201840152601f01601f1916010190565b6040519061184f82611792565b606060e08360008152600060208201526000604082015260008382015260006080820152600060a0820152600060c08201520152565b6001600160401b038111610f7957601f01601f191660200190565b9291926118ac82611885565b916118ba60405193846117ae565b8294818452818301116101fd578281602093846000960137010152565b90600182811c92168015611907575b60208310146118f157565b634e487b7160e01b600052602260045260246000fd5b91607f16916118e6565b61192291959493929561059b611842565b60208151910120600052600760205260406000209360405161194381611792565b60018060a01b0386541681526001860154602082015260028601546040820152600386015463ffffffff8116606083015260ff8160201c166080830152600460a08301976001600160401b038360281c16895260ff60c085019360681c161515835201604051908160008254926119b9846118d7565b8084529360018116908115611ab95750600114611a72575b506119de925003826117ae565b60e08301526001600160401b038297511615908115611a67575b50611a5c57508015159081611a4d575b50611a455760ff80608086015116911611611a3e5763ffffffff808260608601511616911603611a385760019190565b60009190565b5060009190565b505060009190565b90506020850151141538611a08565b945050505060009190565b9050511515386119f8565b90506000929192526020600020906000915b818310611a9d5750509060206119de92820101386119d1565b6020919350806001915483858801015201910190918392611a84565b9050602092506119de94915060ff191682840152151560051b820101386119d1565b919360ff90959395169160648311611efc57811561106357611afc81611f11565b939194909415611ee7578397611b32867f0000000000000000000000000000000000000000000000000000000000000000612096565b976001611b5f887f0000000000000000000000000000000000000000000000000000000000000000612096565b92178915611edc57610100175b8215611ed05761020017935b3360005260036020528960406000205460ff16958660405195611b9a87611776565b338752602087019b600160a01b60019003169b8c815260408801948c86528b60608a0199888b528b608082018b815260a083019863ffffffff169c8d8a5260c0840192835260e0840192426001600160401b03168452610100850196151587526101208501981515895261014085019960008b528660005260046020526040600020600090600160a01b600190033316825260205260409020600160a01b60019003600160a01b60019003885116166bffffffffffffffffffffffff60a01b825416178155600160a01b600190038a51166001820190600160a01b60019003166bffffffffffffffffffffffff60a01b8254161790558d51600282015583516003820155845160048201556005018c5163ffffffff1663ffffffff1663ffffffff19825416178155825160ff16611ce890829064ff0000000082549160201b169064ff000000001916179055565b855181548a518d518f5191151560681b60ff60681b1660289490941b67ffffffffffffffff60281b166fffffffffffffffffffffff000000000019909316929092179290921790151560701b60ff60701b161790151560781b60ff60781b16179055611db3575b5050505050505050505050506001805401600155604051968752602087015260408601526060850152608084015285151560a0840152151560c08301527e78c506cc4895de7fdd9903bba754975f6e31273f1c653b3ff750b355605a4c60e03393a4565b6000958652600560208181526040909720955186546001600160a01b03199081166001600160a01b039283161788559951600188018054909b169116179098559a516002850155516003840155516004830155965193018054975164ffffffffff1990981663ffffffff949094169390931796901b64ff0000000016959095178155611ebf949093611e929190611e77906001600160401b03905187546cffffffffffffffff00000000001916911660281b67ffffffffffffffff60281b16178655565b51845460ff60681b191690151560681b60ff60681b16178455565b518254915161ffff60701b1990921690151560701b60ff60701b161790151560781b60ff60781b16179055565b3880808080808b8180808080611d4f565b63fffffdff1693611b78565b63fffffeff16611b6c565b826365d0698f60e01b60005260045260246000fd5b82632d6270c560e21b60005260045260246000fd5b6040516331a9108f60e11b8152600481018290527f00000000000000000000000000000000000000000000000000000000000000006001600160a01b031690602081602481855afa8091600091612054575b5090611f7757505050600090600090600090565b919290916001600160a01b038116156120485791600060019460246040518094819363c87b56dd60e01b835260048301525afa60009181611fc8575b50611fbe5750600090565b6020815191012090565b90913d8082843e611fd981846117ae565b820191602081840312612044578051906001600160401b038211611571570182601f820112156120445780519161200f83611885565b9361201d60405195866117ae565b8385526020848401011161156e57509061203d916020808501910161169a565b9038611fb3565b5080fd5b50600092508291508190565b6020813d60201161208e575b8161206d602093836117ae565b810103126120445751906001600160a01b038216820361156e575038611f63565b3d9150612060565b6001600160a01b0316908115801561212b575b612124576040516370a0823160e01b81526001600160a01b03909116600482015290602090829060249082905afa600091816120f0575b506120eb5750600090565b151590565b9091506020813d60201161211c575b8161210c602093836117ae565b810103126101fd575190386120e0565b3d91506120ff565b5050600090565b506001600160a01b038116156120a9565b94939291909461214a6117cf565b5060e08601906001600160401b03825116156122c0576101408701516122b15761217390611f11565b909591156122a15760208801516001600160a01b039081169087160361229157604088015103612282576001600160401b0316801515918261224e575b50506122415760ff8060c0870151169116116122355763ffffffff808260a0870151161691160361222a57816121f8575b506121ef5760019160009190565b60009160099190565b61222391507f0000000000000000000000000000000000000000000000000000000000000000612096565b15386121e1565b505060009160089190565b50505060009160079190565b5050505060009160069190565b516001600160401b03169081019150811061226c57421138806121b0565b634e487b7160e01b600052601160045260246000fd5b50505050505060009160059190565b5050505050505060009160049190565b5050505050505060009160039190565b50505050505060009160029190565b5050505050506000916001919056fea264697066735822122051eacad7e7fa069d38e15a582ed3a2cc3ee0bb5b886316fd1f497c260b32f62a64736f6c634300081c0033",
+  "deployedBytecode": "0x6080604052600436101561001257600080fd5b60003560e01c8063034521d5146114bc57806303c17f4f1461147e5780630bc963a61461143f5780631bf50b7d1461138d578063233a631014611371578063289f9906146113535780633a6835431461123a5780634484ccdd1461121d578063490c133a1461120157806349d7f201146111935780635c30a8e11461114e57806362bb582e146110cc5780636d301f38146110b05780636e293ef7146105285780636e42cc3e14611094578063733ae0d914610a6457806375829def146109ed5780637b6ecf47146109a357806380dc2062146109865780638303b43714610941578063894d99cf1461092557806390a9a7481461082f578063918de350146102df57806397d911aa146102fb578063a1ce0d0514610813578063ad7aae4a146106e0578063b2baa7b614610560578063b9ab4fdb14610544578063c90adf7514610528578063d3a2252a146103c9578063d4f0ba1414610317578063da09b540146102fb578063dcf92bf0146102df578063dd5df24e1461022b578063de7b199c1461029a578063e4fdf20b1461027e578063eaa52d8814610262578063f176e9c114610247578063f80428d41461022b578063f851a440146102025763fbfc73ca146101df57600080fd5b346101fd5760003660031901126101fd576020600254604051908152f35b600080fd5b346101fd5760003660031901126101fd576000546040516001600160a01b039091168152602090f35b346101fd5760003660031901126101fd57602060405160088152f35b346101fd5760003660031901126101fd576020604051818152f35b346101fd5760003660031901126101fd57602060405160008152f35b346101fd5760003660031901126101fd57602060405160068152f35b346101fd5760003660031901126101fd576040517f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03168152602090f35b346101fd5760003660031901126101fd57602060405160018152f35b346101fd5760003660031901126101fd57602060405160028152f35b346101fd5760403660031901126101fd5761033061161e565b602435908115158092036101fd576000546001600160a01b031633036103b8576001600160a01b03169081156103a75760207f01b2e3b41e74046014de2cee0271cefdbd37a03ffa73d7f1641f2fa5fa8ecacc918360005260038252604060002060ff1981541660ff8316179055604051908152a2005b63d92e233d60e01b60005260046000fd5b637bfa4b9f60e01b60005260046000fd5b346101fd5760403660031901126101fd576004356001600160401b0381116101fd576103f990369060040161164a565b6024356001600160401b0381116101fd5761041b61042591369060040161164a565b93909236916118a0565b6020815191012090816000526006602052604060002060018060a01b0333166000526020526003604060002001908154906001600160401b038260281c16156105175760ff60681b19909116600160681b17909155600082815260076020526040902080547f482cc2bd3d3dcf508e513b11ec09c89b0f0736eda883d0bf7434aa86c3a6ee1d926104df9290916001600160a01b03163314806104fe575b6104e4575b506040519182916020835233966020840191611821565b0390a3005b600301805460ff60681b1916600160681b179055856104c8565b506001600160401b03600382015460281c1615156104c3565b63120a2e7760e01b60005260046000fd5b346101fd5760003660031901126101fd57602060405160048152f35b346101fd5760003660031901126101fd57602060405160098152f35b346101fd5760203660031901126101fd576004356001600160401b0381116101fd576105936105a391369060040161164a565b61059b611842565b5036916118a0565b60208151910120600052600760205260406000206004604051916105c683611792565b60018060a01b038154168352600181015460208401526002810154604084015260ff600382015463ffffffff81166060860152818160201c1660808601526001600160401b038160281c1660a086015260681c16151560c08401520190604051600092805490610635826118d7565b80845291600181169081156106b8575060011461067b575b505061065e816106779403826117ae565b60e08201526040519182916020835260208301906116bd565b0390f35b90935060005260206000206000905b8482106106a257508101602001925061065e8161064d565b600181602092548385870101520191019061068a565b6106779650849250602091509261065e9360ff191682840152151560051b820101945061064d565b346101fd5760c03660031901126101fd576004356106fc611634565b610704611677565b61070c611687565b608435906001600160401b03821682036101fd5760a4359283151584036101fd576106779560406108049661073f6117cf565b508260005260046020528160002060009160018060a01b03168252602052209060ff60056040519361077085611776565b60018060a01b03815416855260018060a01b036001820154166020860152600281015460408601526003810154606086015260048101546080860152015463ffffffff811660a0850152818160201c1660c08501526001600160401b038160281c1660e0850152818160681c161515610100850152818160701c16151561012085015260781c16151561014083015261213c565b60409391935193849384611750565b346101fd5760003660031901126101fd57602060405160408152f35b346101fd5760403660031901126101fd57610160604061084d611634565b6108556117cf565b5060043560005260046020528160002060009160018060a01b031682526020522060ff60056040519261088784611776565b60018060a01b03815416845260018060a01b036001820154166020850152600281015460408501526003810154606085015260048101546080850152015463ffffffff811660a0840152818160201c1660c08401526001600160401b038160281c1660e0840152818160681c161515610100840152818160701c16151561012084015260781c1615156101408201526109236040518092611588565bf35b346101fd5760003660031901126101fd57602060405160808152f35b346101fd5760003660031901126101fd576040517f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03168152602090f35b346101fd5760003660031901126101fd5760206040516101008152f35b346101fd5760a03660031901126101fd576109bc611687565b6084359060ff821682036101fd576040916109df91604435602435600435611adb565b825191825215156020820152f35b346101fd5760203660031901126101fd57610a0661161e565b600054906001600160a01b03821690338290036103b8576001600160a01b03169182156103a7576001600160a01b031916821760009081557ff8ccb027dfcd135e000e9d45e6cc2d662578a8825d4c45b5e32e0adf67e79ec69080a3005b346101fd5760c03660031901126101fd576004356001600160401b0381116101fd57610a9490369060040161164a565b906024356001600160401b0381116101fd57610ab490369060040161164a565b9190926084359163ffffffff831683036101fd5760a43560ff811681036101fd57606460ff82161161107c576044351561106357610af33684846118a0565b602081519101209485158015611074575b6110635733600052600360205260ff6040600020541692604051610b2781611792565b3381526044356020820152606435604082015263ffffffff8716606082015260ff841660808201526001600160401b03421660a0820152600060c0820152610b7036848b6118a0565b60e08201526000888152600660209081526040808320338452825291829020835181546001600160a01b0319166001600160a01b039091161781558184015160018201559183015160028301556060830151600383018054608086015160a087015160c088015160289190911b67ffffffffffffffff60281b169190951b64ff000000001663ffffffff9094166001600160701b031990921691909117929092179190911791151560681b60ff60681b1691909117905560e08201519081516001600160401b038111610f79578792610c4c60048401546118d7565b601f811161100c575b50602090601f8311600114610f9a576004929160009183610f8f575b50508160011b916000199060031b1c1916179101555b610d1e575b5086949263ffffffff610cec60209a7f3795480d00af40bcc5b6c11c2de197e5e61ed86f1cb67dfb0cd56cf1d69545f39795610cdf60ff966001600254016002556040519960e08b5260e08b0191611821565b918883038e8a0152611821565b97604435604087015260643560608701521660808501521660a0830152151560c08201528033940390a3604051908152f35b600088815260076020908152604091829020835181546001600160a01b0319166001600160a01b039091161781558382015160018201559183015160028301556060830151600383018054608086015160a087015160c088015160289190911b67ffffffffffffffff60281b169190951b64ff000000001663ffffffff9094166001600160701b031990921691909117929092179190911791151560681b60ff60681b169190911790559598959060e001518051906001600160401b038211610f7957610dee60048401546118d7565b601f8111610f2e575b509160209a9593918a9795938c90601f8311600114610e845763ffffffff94610cec946004857f3795480d00af40bcc5b6c11c2de197e5e61ed86f1cb67dfb0cd56cf1d69545f39d9e9660ff9b9a96610cdf96600092610e79575b50508160011b916000199060031b1c1916179101555b9650509597509a5050509294610c8c565b015190503880610e52565b99949392919060048301600052806000209a60005b601f1984168110610f1457509360ff97969360046001857f3795480d00af40bcc5b6c11c2de197e5e61ed86f1cb67dfb0cd56cf1d69545f39e9f610cdf96610cec9a63ffffffff9c99601f19811610610efb575b505050811b01910155610e68565b015160001960f88460031b161c19169055388080610eed565b828201518d556001909c019b8e9b50918f01918f01610e99565b600484016000526020600020601f840160051c81019160208510610f6f575b601f0160051c01905b818110610f635750610df7565b60008155600101610f56565b9091508190610f4d565b634e487b7160e01b600052604160045260246000fd5b015190508e80610c71565b9060048401600052806000209160005b601f1985168110610ff15750918391600193600495601f19811610610fd8575b505050811b01910155610c87565b015160001960f88460031b161c191690558e8080610fca565b8183015184558b965060019093019260209283019201610faa565b9091929350600484016000526020600020601f840160051c81016020851061105c575b908a95949392915b601f830160051c8201811061104d575050610c55565b600081558b9650600101611037565b508061102f565b631c37cddf60e21b60005260046000fd5b508315610b04565b60ff90632d6270c560e21b6000521660045260246000fd5b346101fd5760003660031901126101fd57602060405160058152f35b346101fd5760003660031901126101fd57602060405160108152f35b346101fd5760a03660031901126101fd5760243560043560ff821682036101fd5760443563ffffffff811681036101fd576064356001600160401b03811681036101fd576084359182151583036101fd57610677946108049461112d6117cf565b5080600052600560205260406000209060ff60056040519361077085611776565b346101fd5760003660031901126101fd576040517f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03168152602090f35b346101fd5760803660031901126101fd576004356001600160401b0381116101fd576111c66111e291369060040161164a565b906111cf611677565b906111d8611687565b9260243591611911565b90610677604051928392151583526040602084015260408301906116bd565b346101fd5760003660031901126101fd57602060405160038152f35b346101fd5760003660031901126101fd5760206040516102008152f35b346101fd5760403660031901126101fd576004356024356001600160401b0381116101fd5761126d90369060040161164a565b9190816000526004602052604060002060018060a01b0333166000526020526005604060002001908154906001600160401b038260281c16156105175760ff60781b19909116600160781b17909155600082815260056020526040902080547fc62b5bcb4e0f1f6befabc133b9621bb66300d91c46a956dc090c31b65f39d7c3926104df9290916001600160a01b031633148061133a575b61132057506040519182916020835233966020840191611821565b600501805460ff60781b1916600160781b179055856104c8565b506001600160401b03600582015460281c161515611305565b346101fd5760003660031901126101fd576020600154604051908152f35b346101fd5760003660031901126101fd57602060405160078152f35b346101fd5760203660031901126101fd5760a06000806113ae600435611f11565b908294926113e0575b6040519415158552600180871b0316602085015260408401521515606083015215156080820152f35b9250905061140e827f0000000000000000000000000000000000000000000000000000000000000000612096565b90611439837f0000000000000000000000000000000000000000000000000000000000000000612096565b926113b7565b346101fd5760203660031901126101fd576001600160a01b0361146061161e565b166000526003602052602060ff604060002054166040519015158152f35b346101fd5760203660031901126101fd576114976117cf565b506004356000526005602052610160604060002060ff60056040519261088784611776565b346101fd5760203660031901126101fd576004356001600160401b0381116101fd57366023820112156101fd5780600401356001600160401b0381116101fd5736602460a08302840101116101fd5780156115775760005b8181101561157557600060a08202840160848101359063ffffffff821682036115715760a48101359260ff8416840361156e575091611566918360646001969501359060246044820135910135611adb565b505001611514565b80fd5b8280fd5b005b63c2e5347d60e01b60005260046000fd5b610140809160018060a01b03815116845260018060a01b03602082015116602085015260408101516040850152606081015160608501526080810151608085015263ffffffff60a08201511660a085015260ff60c08201511660c08501526001600160401b0360e08201511660e08501526101008101511515610100850152610120810151151561012085015201511515910152565b600435906001600160a01b03821682036101fd57565b602435906001600160a01b03821682036101fd57565b9181601f840112156101fd578235916001600160401b0383116101fd57602083818601950101116101fd57565b6044359060ff821682036101fd57565b6064359063ffffffff821682036101fd57565b60005b8381106116ad5750506000910152565b818101518382015260200161169d565b9060e06101209260018060a01b038151168352602081015160208401526040810151604084015263ffffffff606082015116606084015260ff60808201511660808401526001600160401b0360a08201511660a084015260c0810151151560c0840152015161010060e083015261174481518092816101008601526020868601910161169a565b601f01601f1916010190565b60409060ff61177494969593966101a0830197151583521660208201520190611588565b565b61016081019081106001600160401b03821117610f7957604052565b61010081019081106001600160401b03821117610f7957604052565b90601f801991011681019081106001600160401b03821117610f7957604052565b604051906117dc82611776565b6000610140838281528260208201528260408201528260608201528260808201528260a08201528260c08201528260e082015282610100820152826101208201520152565b908060209392818452848401376000828201840152601f01601f1916010190565b6040519061184f82611792565b606060e08360008152600060208201526000604082015260008382015260006080820152600060a0820152600060c08201520152565b6001600160401b038111610f7957601f01601f191660200190565b9291926118ac82611885565b916118ba60405193846117ae565b8294818452818301116101fd578281602093846000960137010152565b90600182811c92168015611907575b60208310146118f157565b634e487b7160e01b600052602260045260246000fd5b91607f16916118e6565b61192291959493929561059b611842565b60208151910120600052600760205260406000209360405161194381611792565b60018060a01b0386541681526001860154602082015260028601546040820152600386015463ffffffff8116606083015260ff8160201c166080830152600460a08301976001600160401b038360281c16895260ff60c085019360681c161515835201604051908160008254926119b9846118d7565b8084529360018116908115611ab95750600114611a72575b506119de925003826117ae565b60e08301526001600160401b038297511615908115611a67575b50611a5c57508015159081611a4d575b50611a455760ff80608086015116911611611a3e5763ffffffff808260608601511616911603611a385760019190565b60009190565b5060009190565b505060009190565b90506020850151141538611a08565b945050505060009190565b9050511515386119f8565b90506000929192526020600020906000915b818310611a9d5750509060206119de92820101386119d1565b6020919350806001915483858801015201910190918392611a84565b9050602092506119de94915060ff191682840152151560051b820101386119d1565b919360ff90959395169160648311611efc57811561106357611afc81611f11565b939194909415611ee7578397611b32867f0000000000000000000000000000000000000000000000000000000000000000612096565b976001611b5f887f0000000000000000000000000000000000000000000000000000000000000000612096565b92178915611edc57610100175b8215611ed05761020017935b3360005260036020528960406000205460ff16958660405195611b9a87611776565b338752602087019b600160a01b60019003169b8c815260408801948c86528b60608a0199888b528b608082018b815260a083019863ffffffff169c8d8a5260c0840192835260e0840192426001600160401b03168452610100850196151587526101208501981515895261014085019960008b528660005260046020526040600020600090600160a01b600190033316825260205260409020600160a01b60019003600160a01b60019003885116166bffffffffffffffffffffffff60a01b825416178155600160a01b600190038a51166001820190600160a01b60019003166bffffffffffffffffffffffff60a01b8254161790558d51600282015583516003820155845160048201556005018c5163ffffffff1663ffffffff1663ffffffff19825416178155825160ff16611ce890829064ff0000000082549160201b169064ff000000001916179055565b855181548a518d518f5191151560681b60ff60681b1660289490941b67ffffffffffffffff60281b166fffffffffffffffffffffff000000000019909316929092179290921790151560701b60ff60701b161790151560781b60ff60781b16179055611db3575b5050505050505050505050506001805401600155604051968752602087015260408601526060850152608084015285151560a0840152151560c08301527e78c506cc4895de7fdd9903bba754975f6e31273f1c653b3ff750b355605a4c60e03393a4565b6000958652600560208181526040909720955186546001600160a01b03199081166001600160a01b039283161788559951600188018054909b169116179098559a516002850155516003840155516004830155965193018054975164ffffffffff1990981663ffffffff949094169390931796901b64ff0000000016959095178155611ebf949093611e929190611e77906001600160401b03905187546cffffffffffffffff00000000001916911660281b67ffffffffffffffff60281b16178655565b51845460ff60681b191690151560681b60ff60681b16178455565b518254915161ffff60701b1990921690151560701b60ff60701b161790151560781b60ff60781b16179055565b3880808080808b8180808080611d4f565b63fffffdff1693611b78565b63fffffeff16611b6c565b826365d0698f60e01b60005260045260246000fd5b82632d6270c560e21b60005260045260246000fd5b6040516331a9108f60e11b8152600481018290527f00000000000000000000000000000000000000000000000000000000000000006001600160a01b031690602081602481855afa8091600091612054575b5090611f7757505050600090600090600090565b919290916001600160a01b038116156120485791600060019460246040518094819363c87b56dd60e01b835260048301525afa60009181611fc8575b50611fbe5750600090565b6020815191012090565b90913d8082843e611fd981846117ae565b820191602081840312612044578051906001600160401b038211611571570182601f820112156120445780519161200f83611885565b9361201d60405195866117ae565b8385526020848401011161156e57509061203d916020808501910161169a565b9038611fb3565b5080fd5b50600092508291508190565b6020813d60201161208e575b8161206d602093836117ae565b810103126120445751906001600160a01b038216820361156e575038611f63565b3d9150612060565b6001600160a01b0316908115801561212b575b612124576040516370a0823160e01b81526001600160a01b03909116600482015290602090829060249082905afa600091816120f0575b506120eb5750600090565b151590565b9091506020813d60201161211c575b8161210c602093836117ae565b810103126101fd575190386120e0565b3d91506120ff565b5050600090565b506001600160a01b038116156120a9565b94939291909461214a6117cf565b5060e08601906001600160401b03825116156122c0576101408701516122b15761217390611f11565b909591156122a15760208801516001600160a01b039081169087160361229157604088015103612282576001600160401b0316801515918261224e575b50506122415760ff8060c0870151169116116122355763ffffffff808260a0870151161691160361222a57816121f8575b506121ef5760019160009190565b60009160099190565b61222391507f0000000000000000000000000000000000000000000000000000000000000000612096565b15386121e1565b505060009160089190565b50505060009160079190565b5050505060009160069190565b516001600160401b03169081019150811061226c57421138806121b0565b634e487b7160e01b600052601160045260246000fd5b50505050505060009160059190565b5050505050505060009160049190565b5050505050505060009160039190565b50505050505060009160029190565b5050505050506000916001919056fea264697066735822122051eacad7e7fa069d38e15a582ed3a2cc3ee0bb5b886316fd1f497c260b32f62a64736f6c634300081c0033",
+  "standardJsonInput": {
+    "language": "Solidity",
+    "sources": {
+      "CeloPreflightRegistry.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.24;\n\n/// @notice Minimal read interface for ERC-8004 Identity Registry and ERC-721 identity tokens on Celo.\ninterface IERC8004IdentityView {\n    function ownerOf(uint256 tokenId) external view returns (address);\n    function tokenURI(uint256 tokenId) external view returns (string memory);\n    function balanceOf(address owner) external view returns (uint256);\n}\n\n/// @title CeloPreflightRegistry\n/// @author Meshfront Ltd (MeshFrontLab)\n/// @notice Non-custodial preflight security attestation and runtime counterparty verification registry\n///         for Celo ERC-8004 autonomous agents, Self Agent ID (SAID), Celo Agent Visa, and SKILL.md / MCP packages.\n/// @dev Performs live cross-contract URI drift detection against Celo's canonical ERC-8004 registry so\n///      post-audit agentURI mutations automatically invalidate counterparty verification on-chain.\ncontract CeloPreflightRegistry {\n    // -------------------------------------------------------------------------\n    // Preflight Check Bitmask Constants\n    // -------------------------------------------------------------------------\n    uint32 public constant CHECK_ERC8004_REGISTERED      = 1 << 0; // Agent exists in canonical ERC-8004 registry\n    uint32 public constant CHECK_URI_SCHEMA_VALID        = 1 << 1; // agentURI conforms to EIP-8004 registration-v1 JSON\n    uint32 public constant CHECK_URI_PAYLOAD_DECODABLE   = 1 << 2; // HTTPS / data:base64 / data:enc=gzip payload decodes cleanly\n    uint32 public constant CHECK_ENDPOINTS_REACHABLE     = 1 << 3; // Declared A2A / MCP / web service endpoints respond cleanly\n    uint32 public constant CHECK_X402_COMPLIANT          = 1 << 4; // x402 payment headers & EIP-3009 tokens match Celo Mainnet\n    uint32 public constant CHECK_CELO_CONTRACTS_VERIFIED = 1 << 5; // Referenced Celo addresses hold live bytecode on Chain ID 42220\n    uint32 public constant CHECK_NO_SECRET_LEAKS         = 1 << 6; // Passed secret-sweep & envguard checks\n    uint32 public constant CHECK_SKILL_PROMPT_SAFE       = 1 << 7; // Passed prompt-lint SKILL.md / AGENTS.md safety rules\n    uint32 public constant CHECK_SELF_HUMAN_BACKED       = 1 << 8; // Owner holds Self Agent ID (SAID) soulbound proof-of-human\n    uint32 public constant CHECK_AGENT_VISA_HOLDER       = 1 << 9; // Owner holds Celo Agent Visa\n\n    // -------------------------------------------------------------------------\n    // Verification Status / Rejection Reason Codes\n    // -------------------------------------------------------------------------\n    uint8 public constant STATUS_OK                   = 0;\n    uint8 public constant REASON_NO_ATTESTATION       = 1;\n    uint8 public constant REASON_REVOKED              = 2;\n    uint8 public constant REASON_AGENT_NOT_REGISTERED = 3;\n    uint8 public constant REASON_OWNER_CHANGED        = 4;\n    uint8 public constant REASON_URI_DRIFT            = 5;\n    uint8 public constant REASON_EXPIRED              = 6;\n    uint8 public constant REASON_SCORE_TOO_LOW        = 7;\n    uint8 public constant REASON_MISSING_CHECKS       = 8;\n    uint8 public constant REASON_MISSING_HUMAN_PROOF  = 9;\n\n    // -------------------------------------------------------------------------\n    // Structs\n    // -------------------------------------------------------------------------\n    struct AgentAttestation {\n        address auditor;\n        address attestedOwner;\n        bytes32 uriHash;\n        bytes32 manifestHash;\n        bytes32 reportHash;\n        uint32 checksBitmap;\n        uint8 score;\n        uint64 attestedAt;\n        bool humanBackedAtAudit;\n        bool hasVisaAtAudit;\n        bool revoked;\n    }\n\n    struct SkillAttestation {\n        address auditor;\n        bytes32 contentHash;\n        bytes32 reportHash;\n        uint32 checksBitmap;\n        uint8 score;\n        uint64 attestedAt;\n        bool revoked;\n        string version;\n    }\n\n    struct BatchAgentInput {\n        uint256 agentId;\n        bytes32 manifestHash;\n        bytes32 reportHash;\n        uint32 checksBitmap;\n        uint8 score;\n    }\n\n    // -------------------------------------------------------------------------\n    // Errors\n    // -------------------------------------------------------------------------\n    error ZeroAddress();\n    error NotAdmin();\n    error ScoreOutOfRange(uint8 score);\n    error EmptyHash();\n    error EmptyBatch();\n    error AgentNotRegistered(uint256 agentId);\n    error AttestationNotFound();\n    error NotAttestationAuditor();\n\n    // -------------------------------------------------------------------------\n    // Events\n    // -------------------------------------------------------------------------\n    event TrustedAuditorUpdated(address indexed auditor, bool trusted);\n    event AdminTransferred(address indexed previousAdmin, address indexed newAdmin);\n\n    event AgentPreflightAttested(\n        uint256 indexed agentId,\n        address indexed auditor,\n        address indexed attestedOwner,\n        bytes32 uriHash,\n        bytes32 manifestHash,\n        bytes32 reportHash,\n        uint32 checksBitmap,\n        uint8 score,\n        bool humanBacked,\n        bool canonical\n    );\n\n    event AgentAttestationRevoked(\n        uint256 indexed agentId,\n        address indexed auditor,\n        string reason\n    );\n\n    event SkillPackageAttested(\n        bytes32 indexed skillIdHash,\n        address indexed auditor,\n        string skillIdentifier,\n        string version,\n        bytes32 contentHash,\n        bytes32 reportHash,\n        uint32 checksBitmap,\n        uint8 score,\n        bool canonical\n    );\n\n    event SkillAttestationRevoked(\n        bytes32 indexed skillIdHash,\n        address indexed auditor,\n        string reason\n    );\n\n    // -------------------------------------------------------------------------\n    // Immutables & State\n    // -------------------------------------------------------------------------\n    address public immutable erc8004Registry;\n    address public immutable selfAgentRegistry;\n    address public immutable agentVisaRegistry;\n\n    address public admin;\n    uint256 public totalAgentAttestations;\n    uint256 public totalSkillAttestations;\n\n    mapping(address => bool) public trustedAuditors;\n\n    // agentId => auditor => AgentAttestation\n    mapping(uint256 => mapping(address => AgentAttestation)) private _agentAttestations;\n    // agentId => latest canonical AgentAttestation (written by trustedAuditors)\n    mapping(uint256 => AgentAttestation) private _canonicalAgentAttestations;\n\n    // skillIdHash => auditor => SkillAttestation\n    mapping(bytes32 => mapping(address => SkillAttestation)) private _skillAttestations;\n    // skillIdHash => latest canonical SkillAttestation\n    mapping(bytes32 => SkillAttestation) private _canonicalSkillAttestations;\n\n    // -------------------------------------------------------------------------\n    // Constructor & Admin\n    // -------------------------------------------------------------------------\n    constructor(\n        address _erc8004Registry,\n        address _selfAgentRegistry,\n        address _agentVisaRegistry\n    ) {\n        if (_erc8004Registry == address(0)) revert ZeroAddress();\n        erc8004Registry = _erc8004Registry;\n        selfAgentRegistry = _selfAgentRegistry;\n        agentVisaRegistry = _agentVisaRegistry;\n\n        admin = msg.sender;\n        trustedAuditors[msg.sender] = true;\n        emit TrustedAuditorUpdated(msg.sender, true);\n    }\n\n    modifier onlyAdmin() {\n        if (msg.sender != admin) revert NotAdmin();\n        _;\n    }\n\n    function setTrustedAuditor(address auditor, bool trusted) external onlyAdmin {\n        if (auditor == address(0)) revert ZeroAddress();\n        trustedAuditors[auditor] = trusted;\n        emit TrustedAuditorUpdated(auditor, trusted);\n    }\n\n    function transferAdmin(address newAdmin) external onlyAdmin {\n        if (newAdmin == address(0)) revert ZeroAddress();\n        address prev = admin;\n        admin = newAdmin;\n        emit AdminTransferred(prev, newAdmin);\n    }\n\n    // -------------------------------------------------------------------------\n    // Agent Preflight Attestation Logic\n    // -------------------------------------------------------------------------\n\n    /// @notice Anchors an on-chain preflight security attestation for a live Celo ERC-8004 agent.\n    /// @dev Reads live ownerOf and tokenURI from Celo's ERC-8004 registry and checks SelfAgentRegistry / Agent Visa.\n    function attestAgent(\n        uint256 agentId,\n        bytes32 manifestHash,\n        bytes32 reportHash,\n        uint32 checksBitmap,\n        uint8 score\n    ) external returns (bytes32 liveUriHash, bool humanBacked) {\n        return _attestSingleAgent(agentId, manifestHash, reportHash, checksBitmap, score);\n    }\n\n    /// @notice Gas-optimized batch attestation for auditing multiple live ERC-8004 agents in one transaction.\n    function batchAttestAgents(BatchAgentInput[] calldata items) external {\n        uint256 len = items.length;\n        if (len == 0) revert EmptyBatch();\n        for (uint256 i = 0; i < len; ++i) {\n            BatchAgentInput calldata item = items[i];\n            _attestSingleAgent(\n                item.agentId,\n                item.manifestHash,\n                item.reportHash,\n                item.checksBitmap,\n                item.score\n            );\n        }\n    }\n\n    function revokeAgentAttestation(uint256 agentId, string calldata reason) external {\n        AgentAttestation storage att = _agentAttestations[agentId][msg.sender];\n        if (att.attestedAt == 0) revert AttestationNotFound();\n        att.revoked = true;\n\n        AgentAttestation storage canon = _canonicalAgentAttestations[agentId];\n        if (canon.auditor == msg.sender && canon.attestedAt > 0) {\n            canon.revoked = true;\n        }\n\n        emit AgentAttestationRevoked(agentId, msg.sender, reason);\n    }\n\n    // -------------------------------------------------------------------------\n    // Skill / MCP Package Supply-Chain Attestations\n    // -------------------------------------------------------------------------\n\n    /// @notice Anchors a supply-chain preflight attestation for a SKILL.md or MCP tool package on Celo.\n    function attestSkillPackage(\n        string calldata skillIdentifier,\n        string calldata version,\n        bytes32 contentHash,\n        bytes32 reportHash,\n        uint32 checksBitmap,\n        uint8 score\n    ) external returns (bytes32 skillIdHash) {\n        if (score > 100) revert ScoreOutOfRange(score);\n        if (contentHash == bytes32(0)) revert EmptyHash();\n\n        skillIdHash = keccak256(bytes(skillIdentifier));\n        if (skillIdHash == bytes32(0) || bytes(skillIdentifier).length == 0) revert EmptyHash();\n\n        bool isCanonical = trustedAuditors[msg.sender];\n        SkillAttestation memory record = SkillAttestation({\n            auditor: msg.sender,\n            contentHash: contentHash,\n            reportHash: reportHash,\n            checksBitmap: checksBitmap,\n            score: score,\n            attestedAt: uint64(block.timestamp),\n            revoked: false,\n            version: version\n        });\n\n        _skillAttestations[skillIdHash][msg.sender] = record;\n        if (isCanonical) {\n            _canonicalSkillAttestations[skillIdHash] = record;\n        }\n\n        unchecked {\n            ++totalSkillAttestations;\n        }\n\n        emit SkillPackageAttested(\n            skillIdHash,\n            msg.sender,\n            skillIdentifier,\n            version,\n            contentHash,\n            reportHash,\n            checksBitmap,\n            score,\n            isCanonical\n        );\n    }\n\n    function revokeSkillAttestation(string calldata skillIdentifier, string calldata reason) external {\n        bytes32 skillIdHash = keccak256(bytes(skillIdentifier));\n        SkillAttestation storage att = _skillAttestations[skillIdHash][msg.sender];\n        if (att.attestedAt == 0) revert AttestationNotFound();\n        att.revoked = true;\n\n        SkillAttestation storage canon = _canonicalSkillAttestations[skillIdHash];\n        if (canon.auditor == msg.sender && canon.attestedAt > 0) {\n            canon.revoked = true;\n        }\n\n        emit SkillAttestationRevoked(skillIdHash, msg.sender, reason);\n    }\n\n    // -------------------------------------------------------------------------\n    // Runtime Counterparty & Supply-Chain Verification Views\n    // -------------------------------------------------------------------------\n\n    /// @notice Verifies a counterparty ERC-8004 agent in a single RPC call before x402 payment or MCP delegation.\n    /// @dev Automatically detects post-audit ownership transfers and live tokenURI mutations (URI drift).\n    function verifyCounterparty(\n        uint256 agentId,\n        uint8 minScore,\n        uint32 requiredChecksMask,\n        uint64 maxAgeSeconds,\n        bool requireHumanProof\n    ) external view returns (bool safe, uint8 reasonCode, AgentAttestation memory attestation) {\n        attestation = _canonicalAgentAttestations[agentId];\n        return _evaluateAgentAttestation(\n            agentId,\n            attestation,\n            minScore,\n            requiredChecksMask,\n            maxAgeSeconds,\n            requireHumanProof\n        );\n    }\n\n    /// @notice Verifies a counterparty ERC-8004 agent against a specific chosen auditor address.\n    function verifyCounterpartyByAuditor(\n        uint256 agentId,\n        address auditor,\n        uint8 minScore,\n        uint32 requiredChecksMask,\n        uint64 maxAgeSeconds,\n        bool requireHumanProof\n    ) external view returns (bool safe, uint8 reasonCode, AgentAttestation memory attestation) {\n        attestation = _agentAttestations[agentId][auditor];\n        return _evaluateAgentAttestation(\n            agentId,\n            attestation,\n            minScore,\n            requiredChecksMask,\n            maxAgeSeconds,\n            requireHumanProof\n        );\n    }\n\n    /// @notice Verifies that a SKILL.md or MCP package hash matches an unrevoked canonical attestation.\n    function verifySkillPackage(\n        string calldata skillIdentifier,\n        bytes32 expectedContentHash,\n        uint8 minScore,\n        uint32 requiredChecksMask\n    ) external view returns (bool valid, SkillAttestation memory attestation) {\n        bytes32 skillIdHash = keccak256(bytes(skillIdentifier));\n        attestation = _canonicalSkillAttestations[skillIdHash];\n        if (attestation.attestedAt == 0 || attestation.revoked) {\n            return (false, attestation);\n        }\n        if (expectedContentHash != bytes32(0) && attestation.contentHash != expectedContentHash) {\n            return (false, attestation);\n        }\n        if (attestation.score < minScore) {\n            return (false, attestation);\n        }\n        if ((attestation.checksBitmap & requiredChecksMask) != requiredChecksMask) {\n            return (false, attestation);\n        }\n        return (true, attestation);\n    }\n\n    function getCanonicalAgentAttestation(uint256 agentId) external view returns (AgentAttestation memory) {\n        return _canonicalAgentAttestations[agentId];\n    }\n\n    function getAgentAttestationByAuditor(uint256 agentId, address auditor) external view returns (AgentAttestation memory) {\n        return _agentAttestations[agentId][auditor];\n    }\n\n    function getCanonicalSkillAttestation(string calldata skillIdentifier) external view returns (SkillAttestation memory) {\n        return _canonicalSkillAttestations[keccak256(bytes(skillIdentifier))];\n    }\n\n    /// @notice Live helper inspecting an agent's current ERC-8004 owner, URI hash, Self Agent ID status, and Visa status.\n    function inspectLiveAgentIdentity(uint256 agentId)\n        external\n        view\n        returns (\n            bool registered,\n            address owner,\n            bytes32 currentUriHash,\n            bool humanBacked,\n            bool hasAgentVisa\n        )\n    {\n        (registered, owner, currentUriHash) = _readErc8004State(agentId);\n        if (registered) {\n            humanBacked = _hasBalance(selfAgentRegistry, owner);\n            hasAgentVisa = _hasBalance(agentVisaRegistry, owner);\n        }\n    }\n\n    // -------------------------------------------------------------------------\n    // Internal Helpers\n    // -------------------------------------------------------------------------\n\n    function _attestSingleAgent(\n        uint256 agentId,\n        bytes32 manifestHash,\n        bytes32 reportHash,\n        uint32 checksBitmap,\n        uint8 score\n    ) internal returns (bytes32 liveUriHash, bool humanBacked) {\n        if (score > 100) revert ScoreOutOfRange(score);\n        if (manifestHash == bytes32(0)) revert EmptyHash();\n\n        (bool registered, address currentOwner, bytes32 uriHash) = _readErc8004State(agentId);\n        if (!registered) revert AgentNotRegistered(agentId);\n\n        liveUriHash = uriHash;\n        humanBacked = _hasBalance(selfAgentRegistry, currentOwner);\n        bool hasVisa = _hasBalance(agentVisaRegistry, currentOwner);\n\n        // Enforce truthfulness on on-chain verifiable bitmask flags\n        uint32 normalizedBitmap = checksBitmap | CHECK_ERC8004_REGISTERED;\n        if (humanBacked) {\n            normalizedBitmap |= CHECK_SELF_HUMAN_BACKED;\n        } else {\n            normalizedBitmap &= ~CHECK_SELF_HUMAN_BACKED;\n        }\n        if (hasVisa) {\n            normalizedBitmap |= CHECK_AGENT_VISA_HOLDER;\n        } else {\n            normalizedBitmap &= ~CHECK_AGENT_VISA_HOLDER;\n        }\n\n        bool isCanonical = trustedAuditors[msg.sender];\n        AgentAttestation memory record = AgentAttestation({\n            auditor: msg.sender,\n            attestedOwner: currentOwner,\n            uriHash: liveUriHash,\n            manifestHash: manifestHash,\n            reportHash: reportHash,\n            checksBitmap: normalizedBitmap,\n            score: score,\n            attestedAt: uint64(block.timestamp),\n            humanBackedAtAudit: humanBacked,\n            hasVisaAtAudit: hasVisa,\n            revoked: false\n        });\n\n        _agentAttestations[agentId][msg.sender] = record;\n        if (isCanonical) {\n            _canonicalAgentAttestations[agentId] = record;\n        }\n\n        unchecked {\n            ++totalAgentAttestations;\n        }\n\n        emit AgentPreflightAttested(\n            agentId,\n            msg.sender,\n            currentOwner,\n            liveUriHash,\n            manifestHash,\n            reportHash,\n            normalizedBitmap,\n            score,\n            humanBacked,\n            isCanonical\n        );\n    }\n\n    function _evaluateAgentAttestation(\n        uint256 agentId,\n        AgentAttestation memory att,\n        uint8 minScore,\n        uint32 requiredChecksMask,\n        uint64 maxAgeSeconds,\n        bool requireHumanProof\n    ) internal view returns (bool safe, uint8 reasonCode, AgentAttestation memory) {\n        if (att.attestedAt == 0) {\n            return (false, REASON_NO_ATTESTATION, att);\n        }\n        if (att.revoked) {\n            return (false, REASON_REVOKED, att);\n        }\n\n        (bool registered, address liveOwner, bytes32 liveUriHash) = _readErc8004State(agentId);\n        if (!registered) {\n            return (false, REASON_AGENT_NOT_REGISTERED, att);\n        }\n        if (liveOwner != att.attestedOwner) {\n            return (false, REASON_OWNER_CHANGED, att);\n        }\n        if (liveUriHash != att.uriHash) {\n            return (false, REASON_URI_DRIFT, att);\n        }\n        if (maxAgeSeconds > 0 && block.timestamp > uint256(att.attestedAt) + uint256(maxAgeSeconds)) {\n            return (false, REASON_EXPIRED, att);\n        }\n        if (att.score < minScore) {\n            return (false, REASON_SCORE_TOO_LOW, att);\n        }\n        if ((att.checksBitmap & requiredChecksMask) != requiredChecksMask) {\n            return (false, REASON_MISSING_CHECKS, att);\n        }\n        if (requireHumanProof && !_hasBalance(selfAgentRegistry, liveOwner)) {\n            return (false, REASON_MISSING_HUMAN_PROOF, att);\n        }\n\n        return (true, STATUS_OK, att);\n    }\n\n    function _readErc8004State(uint256 agentId)\n        internal\n        view\n        returns (bool registered, address owner, bytes32 uriHash)\n    {\n        try IERC8004IdentityView(erc8004Registry).ownerOf(agentId) returns (address resolvedOwner) {\n            if (resolvedOwner == address(0)) {\n                return (false, address(0), bytes32(0));\n            }\n            owner = resolvedOwner;\n            registered = true;\n        } catch {\n            return (false, address(0), bytes32(0));\n        }\n\n        try IERC8004IdentityView(erc8004Registry).tokenURI(agentId) returns (string memory uri) {\n            uriHash = keccak256(bytes(uri));\n        } catch {\n            uriHash = bytes32(0);\n        }\n    }\n\n    function _hasBalance(address registry, address account) internal view returns (bool) {\n        if (registry == address(0) || account == address(0)) return false;\n        try IERC8004IdentityView(registry).balanceOf(account) returns (uint256 bal) {\n            return bal > 0;\n        } catch {\n            return false;\n        }\n    }\n}\n"
+      }
+    },
+    "settings": {
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "evmVersion": "paris",
+      "viaIR": true,
+      "outputSelection": {
+        "*": {
+          "*": [
+            "abi",
+            "evm.bytecode.object",
+            "evm.deployedBytecode.object",
+            "metadata"
+          ]
+        }
+      }
+    }
+  }
+}
