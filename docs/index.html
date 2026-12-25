@@ -122,7 +122,8 @@ npx github:MeshFrontLab/celo-preflight mcp</div>
       <div class="card">
         <h3>Canonical Celo Mainnet Contracts (Chain ID 42220)</h3>
         <div class="mono" style="display:flex;flex-direction:column;gap:8px;">
-          <div><span class="muted">Preflight Registry:</span><br><span id="cfgRegistry">(pending mainnet deploy)</span></div>
+          <div><span class="muted">Preflight Registry (Sourcify exact_match):</span><br><span id="cfgRegistry">(pending mainnet deploy)</span></div>
+          <div><span class="muted">Our ERC-8004 Agent ID:</span><br><a href="https://celoscan.io/tx/0xee4249c6d622bd976a1633d68ba3e9705f1fa19100b00f72d61ab6f99513ce09" target="_blank" rel="noreferrer">#10370 (Celo Preflight Verifier)</a></div>
           <div><span class="muted">ERC-8004 Identity:</span><br><a href="https://celoscan.io/address/0x8004A169FB4a3325136EB29fA0ceB6D2e539a432" target="_blank" rel="noreferrer">0x8004A169FB4a3325136EB29fA0ceB6D2e539a432</a></div>
           <div><span class="muted">SelfAgentRegistry (SAID):</span><br><a href="https://celoscan.io/address/0xaC3DF9ABf80d0F5c020C06B04Cced27763355944" target="_blank" rel="noreferrer">0xaC3DF9ABf80d0F5c020C06B04Cced27763355944</a></div>
           <div><span class="muted">Celo Agent Visa:</span><br><a href="https://celoscan.io/address/0xCa97f7586CF9De62B8ca516d7Ee25f6AEae5e109" target="_blank" rel="noreferrer">0xCa97f7586CF9De62B8ca516d7Ee25f6AEae5e109</a></div>
@@ -137,13 +138,15 @@ npx github:MeshFrontLab/celo-preflight mcp</div>
     </div>
 
     <div class="card">
-      <h3>Live ERC-8004 Agent Preflight Inspector (Direct Celo Mainnet RPC)</h3>
+      <h3>Live On-Chain Counterparty Guard &amp; ERC-8004 Inspector (Direct Celo Mainnet RPC)</h3>
       <div class="controls">
-        <input type="number" id="agentIdInput" value="0" min="0" style="width:120px" />
-        <button id="inspectBtn">Inspect Agent Live</button>
+        <input type="number" id="agentIdInput" value="10" min="0" style="width:120px" />
+        <button id="inspectBtn">Verify Counterparty On-Chain</button>
+        <button id="trySelfBtn" class="secondary">Check #10370 (Ours)</button>
+        <button id="tryBrokenBtn" class="secondary">Check #3 (Broken URI)</button>
         <button id="scanBtn" class="secondary">Scan Live Agents (0 to 10)</button>
       </div>
-      <div id="inspectResult" class="mono muted">Enter any ERC-8004 agentId on Celo Mainnet and click Inspect Agent Live.</div>
+      <div id="inspectResult" class="mono muted">Click Verify Counterparty On-Chain to execute live CeloPreflightRegistry.verifyCounterparty() + ERC-8004 inspection on Celo Mainnet.</div>
     </div>
 
     <div class="card">
@@ -299,7 +302,7 @@ npx github:MeshFrontLab/celo-preflight mcp</div>
       } catch {}
 
       if (CFG.preflightRegistry) {
-        document.getElementById("cfgRegistry").innerHTML = `<a href="https://celoscan.io/address/${CFG.preflightRegistry}" target="_blank" rel="noreferrer">${CFG.preflightRegistry}</a>`;
+        document.getElementById("cfgRegistry").innerHTML = `<a href="https://celoscan.io/address/${CFG.preflightRegistry}" target="_blank" rel="noreferrer">${CFG.preflightRegistry}</a> <a href="https://repo.sourcify.dev/42220/0xBa5eA9218D11BA02Ea2Df7d1eD70e991843c252C" target="_blank" rel="noreferrer" class="badge ok">Sourcify Verified</a>`;
       }
 
       if (Array.isArray(CFG.recentTransactions) && CFG.recentTransactions.length > 0) {
@@ -345,18 +348,50 @@ npx github:MeshFrontLab/celo-preflight mcp</div>
       await runScan(CFG.sampleAgentIds || [0, 1, 2, 3, 4, 5, 10]);
     }
 
-    document.getElementById("inspectBtn").addEventListener("click", async () => {
-      const id = Number(document.getElementById("agentIdInput").value || 0);
-      const out = document.getElementById("inspectResult");
-      out.textContent = `Inspecting ERC-8004 Agent #${id} on Celo Mainnet...`;
-      const r = await inspectAgent(id);
-      out.innerHTML = r.registered
-        ? `<div class="code">${JSON.stringify({ agentId: r.id, owner: r.owner, selfAgentId: r.selfBal > 0, celoAgentVisa: r.visaBal > 0, preflightCheck: r.quick, tokenURI: r.uri.slice(0, 260) }, null, 2)}</div>`
-        : `<span class="badge err">NOT REGISTERED</span> Agent #${id} does not exist on Celo Mainnet ERC-8004.`;
-    });
+    const REASONS = ["OK", "NO_ATTESTATION", "REVOKED", "AGENT_NOT_REGISTERED", "OWNER_CHANGED", "URI_DRIFT", "EXPIRED", "SCORE_TOO_LOW", "MISSING_CHECKS", "MISSING_HUMAN_PROOF"];
 
+    async function verifyOnChain(id, minScore = 60) {
+      if (!CFG.preflightRegistry) return null;
+      const calldata = "0x62bb582e" + padUint(id) + padUint(minScore) + padUint(0) + padUint(0) + padUint(0);
+      const hex = await rpc("eth_call", [{ to: CFG.preflightRegistry, data: calldata }, "latest"]);
+      const d = hex.slice(2);
+      const word = (i) => d.slice(i * 64, (i + 1) * 64);
+      const safe = BigInt("0x" + word(0)) !== 0n;
+      const reasonCode = Number(BigInt("0x" + word(1)));
+      return {
+        safe,
+        reason: REASONS[reasonCode] || `CODE_${reasonCode}`,
+        auditor: "0x" + word(2).slice(24, 64),
+        checksBitmap: "0x" + BigInt("0x" + word(7)).toString(16),
+        score: Number(BigInt("0x" + word(8))),
+        attestedAt: Number(BigInt("0x" + word(9))),
+        humanBackedAtAudit: BigInt("0x" + word(10)) !== 0n,
+        revoked: BigInt("0x" + word(12)) !== 0n,
+      };
+    }
+
+    async function runInspect(id) {
+      document.getElementById("agentIdInput").value = String(id);
+      const out = document.getElementById("inspectResult");
+      out.textContent = `Calling CeloPreflightRegistry.verifyCounterparty(${id}, minScore=60) on Celo Mainnet...`;
+      const [r, guard] = await Promise.all([inspectAgent(id), verifyOnChain(id, 60).catch(() => null)]);
+      if (!r.registered) {
+        out.innerHTML = `<span class="badge err">NOT REGISTERED</span> Agent #${id} does not exist on Celo Mainnet ERC-8004.`;
+        return;
+      }
+      const badge = guard
+        ? (guard.safe
+          ? `<span class="badge ok">ON-CHAIN GUARD: SAFE (OK, ${guard.score}/100, ZERO URI DRIFT)</span>`
+          : `<span class="badge err">ON-CHAIN GUARD: BLOCKED (${guard.reason}, ${guard.score}/100)</span>`)
+        : "";
+      out.innerHTML = `<div style="margin-bottom:10px">${badge}</div><div class="code">${JSON.stringify({ agentId: r.id, onChainGuard: guard, owner: r.owner, selfAgentId: r.selfBal > 0, celoAgentVisa: r.visaBal > 0, preflightCheck: r.quick, tokenURI: r.uri.slice(0, 260) }, null, 2)}</div>`;
+    }
+
+    document.getElementById("inspectBtn").addEventListener("click", () => runInspect(Number(document.getElementById("agentIdInput").value || 0)));
+    document.getElementById("trySelfBtn").addEventListener("click", () => runInspect(10370));
+    document.getElementById("tryBrokenBtn").addEventListener("click", () => runInspect(3));
     document.getElementById("scanBtn").addEventListener("click", () => runScan([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]));
-    boot();
+    boot().then(() => runInspect(10));
   </script>
 </body>
 </html>
