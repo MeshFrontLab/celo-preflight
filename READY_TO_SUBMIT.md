@@ -10,7 +10,7 @@ Everything technical is **already live, verified, and pushed**:
 ### Only 4 Personal Values You Need to Paste Into the Form
 1. Your X account full URL (`https://x.com/...`) after posting the thread from `LAUNCH_ASSETS.md`.
 2. Your Karma GAP project URL after creating `Celo Preflight` at `https://gap.karmahq.xyz/celo`.
-3. Your 2-minute demo video URL (Loom/YouTube, using the script in `LAUNCH_ASSETS.md`).
+3. Your X post (attach `assets/celo-preflight-demo.mp4` to Tweet 1 from `LAUNCH_ASSETS.md`) and Karma GAP project URL after approving gas on `https://www.karmahq.org/control-center`.
 4. Your personal Celo L2 USDm receiving wallet address (MetaMask / Rabby / Valora) for Question 22.
 
 *(Optional 30-second Celoscan UI source mirror: open `https://celoscan.io/address/0xba5ea9218d11ba02ea2df7d1ed70e991843c252c#code`, choose `Solidity (Standard-Json-Input)`, compiler `v0.8.28+commit.7893614a`, MIT license, upload `deployments/mainnet-standard-json-input.json`, and paste constructor args `0000000000000000000000008004a169fb4a3325136eb29fa0ceb6d2e539a432000000000000000000000000ac3df9abf80d0f5c020c06b04cced27763355944000000000000000000000000ca97f7586cf9de62b8ca516d7ee25f6aeae5e109`.)*
@@ -26,7 +26,7 @@ Everything technical is **already live, verified, and pushed**:
 3. **Website:**
    `https://meshfrontlab.github.io/celo-preflight/` *(or custom domain `https://preflight.meshfrontlab.com`)*
 4. **X Handle (must be full URL):**
-   `https://x.com/<YOUR_X_HANDLE>`
+   `https://x.com/o_optiq`
 5. **KarmaGAP profile:**
    `https://gap.karmahq.xyz/project/<YOUR_KARMA_SLUG>`
 6. **Github:**
@@ -77,7 +77,7 @@ Everything technical is **already live, verified, and pushed**:
     - ERC-8004 Agent #1: gzip-compressed inline data URI (decoded cleanly via built-in zlib)
     ```
 14. **Please include a demo, if possible:**
-    `<PASTE_2_MIN_LOOM_OR_YOUTUBE_DEMO_LINK>`
+    `https://meshfrontlab.github.io/celo-preflight/#demo` *(58-second HD product demo embedded on live explorer + direct MP4 at `https://meshfrontlab.github.io/celo-preflight/demo.mp4`)*
 15. **How do you plan on getting agents to use your product, and what does the activation path look like for the first 10 to 100 users?**
     `Activation follows a zero-friction, three-step developer and agent funnel:
     1. Zero-install CLI & GitHub Action (first 10 to 30 builders): Any Celo builder runs "npx github:MeshFrontLab/celo-preflight audit ." or adds our 4-line GitHub Action to catch leaked keys, deprecated Alfajores configs, and malformed ERC-8004 manifests before mainnet deploy.
@@ -107,8 +107,8 @@ Everything technical is **already live, verified, and pushed**:
     Upload `assets/celo-preflight-architecture-and-milestones.pdf` (2-page architecture, security invariants, live Celo Mainnet deployment details, and 4-month milestone brief).
 22. **Grant delivery section:**
     * **Grant Policies understanding:** `Yes` *(read `https://prezenti.notion.site/Legal-Documents-c8d9e7f23a444414bcb6a17e32b16652` first)*
-    * **Name of lead applicant (for KYC):** `Genesis Solomon`
-    * **Email of lead applicant:** `genesissolomon17@yahoo.com`
+    * **Name of lead applicant (for KYC):** `Genesis Solomon Dawah`
+    * **Email of lead applicant:** `genesissolomondwh@gmail.com`
     * **Country company is registered:** `Nigeria` *(Meshfront Ltd)*
     * **Tech category:** `AI`
     * **Your logo:** Upload `assets/logo.png`

@@ -4,10 +4,10 @@
 
 ## 1. Ready-to-Paste X Launch Thread
 
-**Tweet 1/4:**
+**Tweet 1/4 (Attach `assets/celo-preflight-demo.mp4` directly to this tweet!):**
 We just shipped Celo Preflight (@meshfront/celo-preflight) on Celo Mainnet (Chain ID 42220): a zero-dependency preflight security verifier, MCP counterparty guard, and non-custodial on-chain attestation registry for Celo ERC-8004 agents, Self Agent ID, x402, and SKILL.md packages.
 
-Live Explorer: https://meshfrontlab.github.io/celo-preflight/
+Live Explorer & Demo: https://meshfrontlab.github.io/celo-preflight/
 GitHub: https://github.com/MeshFrontLab/celo-preflight
 
 **Tweet 2/4:**
