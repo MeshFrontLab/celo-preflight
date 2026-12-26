@@ -19,7 +19,8 @@
   "exports": {
     ".": "./src/index.mjs",
     "./mcp": "./src/mcp-server.mjs",
-    "./celo": "./src/celo-chain.mjs"
+    "./celo": "./src/celo-chain.mjs",
+    "./x402": "./src/x402-guard.mjs"
   },
   "files": [
     "bin/",

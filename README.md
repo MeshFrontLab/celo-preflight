@@ -120,6 +120,21 @@ if (!guard.safe) {
 }
 ```
 
+### Drop-In x402 Payment Guard Middleware
+Wrap any x402 agent client with `createGuardedX402Fetch` so EIP-3009 USDC/USDm settlement is automatically blocked if the seller fails CeloPreflightRegistry checks or mutates its `tokenURI`:
+```js
+import { createGuardedX402Fetch } from "@meshfront/celo-preflight/x402";
+
+const safeFetch = createGuardedX402Fetch({
+  minScore: 70,
+  requireHumanProof: false,
+  onPay402: async (url, init, res, verification) => {
+    // Only executes after CeloPreflightRegistry.verifyCounterparty() returns safe=true
+    return payWithX402(url, init, res);
+  },
+});
+```
+
 ### GitHub Action Usage
 ```yaml
 - uses: MeshFrontLab/celo-preflight@main

@@ -14,6 +14,12 @@ import {
 } from "./celo-chain.mjs";
 import { resolveAgentUri, validateErc8004Manifest, probeEndpoints, hashCanonicalObject } from "./manifest.mjs";
 import { auditRepository } from "./repo-audit.mjs";
+import {
+  CounterpartyBlockedError,
+  extractAgentIdFromHeaders,
+  assertSafeCounterparty,
+  createGuardedX402Fetch,
+} from "./x402-guard.mjs";
 
 export {
   NETWORKS,
@@ -35,6 +41,10 @@ export {
   probeEndpoints,
   hashCanonicalObject,
   auditRepository,
+  CounterpartyBlockedError,
+  extractAgentIdFromHeaders,
+  assertSafeCounterparty,
+  createGuardedX402Fetch,
 };
 
 /**

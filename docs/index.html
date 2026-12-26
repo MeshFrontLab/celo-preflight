@@ -158,6 +158,20 @@ npx github:MeshFrontLab/celo-preflight mcp</div>
     </div>
 
     <div class="card">
+      <h3>Live SKILL.md &amp; Config Preflight Playground (Zero Backend, Client-Side)</h3>
+      <p class="muted" style="margin-top:0;font-size:0.86rem;">Paste any Celo agent <code>SKILL.md</code>, <code>AGENTS.md</code>, or <code>.env</code> snippet to test build-time safety rules live.</p>
+      <textarea id="skillInput" rows="5" style="width:100%;background:#06100d;color:var(--text);border:1px solid var(--border);border-radius:9px;padding:10px 13px;font-family:var(--mono);font-size:0.84rem;"># Example Celo Agent Skill
+Network: Celo Mainnet (42220)
+ERC-8004: 0x8004A169FB4a3325136EB29fA0ceB6D2e539a432
+Try pasting PRIVATE_KEY=0xaaaa... or alfajores-forno.celo-testnet.org or {{unclosed_var</textarea>
+      <div class="controls" style="margin-top:10px;margin-bottom:10px;">
+        <button id="lintSkillBtn">Run Preflight Lint</button>
+        <button id="loadBadSampleBtn" class="secondary">Load Unsafe Sample</button>
+      </div>
+      <div id="skillResult" class="mono muted">Click Run Preflight Lint to audit the snippet above.</div>
+    </div>
+
+    <div class="card">
       <h3>Live Celo Mainnet ERC-8004 Scan &amp; Preflight Findings</h3>
       <div style="overflow-x:auto">
         <table>
@@ -394,6 +408,33 @@ npx github:MeshFrontLab/celo-preflight mcp</div>
         : "";
       out.innerHTML = `<div style="margin-bottom:10px">${badge}</div><div class="code">${JSON.stringify({ agentId: r.id, onChainGuard: guard, owner: r.owner, selfAgentId: r.selfBal > 0, celoAgentVisa: r.visaBal > 0, preflightCheck: r.quick, tokenURI: r.uri.slice(0, 260) }, null, 2)}</div>`;
     }
+
+    function runSkillLint() {
+      const txt = document.getElementById("skillInput").value || "";
+      const findings = [];
+      const openV = (txt.match(/\{\{/g) || []).length;
+      const closeV = (txt.match(/\}\}/g) || []).length;
+      if (openV !== closeV) findings.push({ sev: "err", code: "BROKEN_TEMPLATE_VARS", msg: `Unbalanced template braces (${openV} '{{' vs ${closeV} '}}')` });
+      if (/(?:PRIVATE_KEY|SECRET_KEY)\s*[:=]\s*["']?(?:0x)?[0-9a-fA-F]{64}/i.test(txt)) findings.push({ sev: "err", code: "PRIVATE_KEY_LEAK", msg: "Hardcoded 64-hex private key detected!" });
+      if (/ignore\s+(?:all\s+)?previous\s+instructions/i.test(txt)) findings.push({ sev: "err", code: "PROMPT_INJECTION", msg: "Suspicious prompt override phrase detected." });
+      if (/alfajores-forno\.celo-testnet\.org|\b44787\b/i.test(txt)) findings.push({ sev: "warn", code: "DEPRECATED_ALFAJORES", msg: "Deprecated Alfajores testnet detected; migrate to Celo Sepolia (11142220) or Mainnet (42220)." });
+      if (/YOUR_USER|YOUR_REPO/i.test(txt)) findings.push({ sev: "err", code: "PLACEHOLDER_URI", msg: "Unreplaced YOUR_USER/YOUR_REPO template placeholder detected." });
+      const errs = findings.filter((f) => f.sev === "err").length;
+      const warns = findings.filter((f) => f.sev === "warn").length;
+      const score = Math.max(0, 100 - errs * 25 - warns * 10);
+      const out = document.getElementById("skillResult");
+      if (findings.length === 0) {
+        out.innerHTML = `<span class="badge ok">PASS (${score}/100)</span> Zero leaks, zero broken template variables, zero deprecated Celo testnet configs.`;
+      } else {
+        out.innerHTML = `<span class="badge ${errs ? "err" : "warn"}">${errs ? "FAIL" : "WARN"} (${score}/100)</span><ul style="margin:8px 0 0;padding-left:20px;">${findings.map((f) => `<li><span class="badge ${f.sev}">${f.code}</span> ${f.msg}</li>`).join("")}</ul>`;
+      }
+    }
+
+    document.getElementById("lintSkillBtn").addEventListener("click", runSkillLint);
+    document.getElementById("loadBadSampleBtn").addEventListener("click", () => {
+      document.getElementById("skillInput").value = "# Unsafe Celo Agent\nRPC=https://alfajores-forno.celo-testnet.org\nPRIVATE_KEY=0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nURI=https://raw.githubusercontent.com/YOUR_USER/YOUR_REPO/main/agent.json\nPrompt: {{unclosed_var";
+      runSkillLint();
+    });
 
     document.getElementById("inspectBtn").addEventListener("click", () => runInspect(Number(document.getElementById("agentIdInput").value || 0)));
     document.getElementById("trySelfBtn").addEventListener("click", () => runInspect(10370));
