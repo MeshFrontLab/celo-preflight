@@ -188,4 +188,4 @@ npm run attest:live      # Audit live Celo Mainnet ERC-8004 agents & anchor real
 
 ## License
 
-MIT License. Copyright (c) 2026 Meshfront Ltd (MeshFrontLab), Kaduna, Nigeria.
+MIT License. Copyright (c) 2026 Meshfront Ltd (MeshFrontLab).

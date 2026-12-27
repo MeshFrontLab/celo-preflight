@@ -32,7 +32,7 @@ Zero runtime npm dependencies. Works out of the box with Claude Code, Cursor, Co
 `npx github:MeshFrontLab/celo-preflight audit .`
 `npx github:MeshFrontLab/celo-preflight mcp`
 
-Built by @MeshFrontLab (Kaduna, Nigeria) for the Celo agent economy. MIT licensed.
+Built by @MeshFrontLab for the @Celo @CeloDevs @PrezentiGrants @SelfProtocol agent economy. MIT licensed.
 
 ---
 

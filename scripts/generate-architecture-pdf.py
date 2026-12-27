@@ -44,7 +44,7 @@ def build_page_stream(lines):
 
 page1 = [
     ("title", "Celo Preflight: Architecture & Security Brief"),
-    ("subtitle", "Prezenti Season 3 Frontier Pool  |  MeshFrontLab (Meshfront Ltd, Kaduna, Nigeria)  |  Dec 2026"),
+    ("subtitle", "Prezenti Season 3 Frontier Pool  |  MeshFrontLab (Meshfront Ltd)  |  Dec 2026"),
     ("h2", "1. Problem Observed on Live Celo Mainnet (Chain ID 42220)"),
     ("body", "Celo has deployed core agent economy primitives on Mainnet: ERC-8004 Identity, Self Agent ID (SAID),"),
     ("body", "Celo Agent Visa, x402 (api.x402.celo.org), and celopedia-skills. Scanning live ERC-8004 registrations"),
