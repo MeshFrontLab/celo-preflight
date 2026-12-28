@@ -28,7 +28,7 @@ Everything technical is **already live, verified, and pushed**:
 4. **X Handle (must be full URL):**
    `https://x.com/o_optiq`
 5. **KarmaGAP profile:**
-   `https://gap.karmahq.xyz/project/<YOUR_KARMA_SLUG>`
+   `https://www.karmahq.org/project/celo-preflight`
 6. **Github:**
    `https://github.com/MeshFrontLab/celo-preflight`
 7. **ERC-8004 registration:**
