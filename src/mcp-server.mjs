@@ -5,6 +5,7 @@ import readline from "node:readline";
 import {
   auditAgentOnChain,
   auditRepository,
+  evaluatePqReadiness,
   verifyCounterpartyOnChain,
   verifySkillPackageOnChain,
 } from "./index.mjs";
@@ -77,6 +78,25 @@ const TOOLS = [
       required: ["skillIdentifier"],
     },
   },
+  {
+    name: "audit_celo_pq_readiness",
+    description:
+      "Evaluates post-quantum readiness for a Celo account, smart contract, or agent rail and returns a deterministic PASS/WARN/FAIL score, findings, and ERC-4337/EIP-7932/ML-DSA migration guidance.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        address: { type: "string", description: "Optional Celo account or contract address" },
+        chain: { type: "string", default: "celo-mainnet" },
+        outboundTxCount: { type: "integer", minimum: 0, default: 0 },
+        isSmartAccount: { type: "boolean", default: false },
+        staticUpgradeAdmin: { type: "boolean", default: false },
+        hardcodedEcrecoverOrBn254: { type: "boolean", default: false },
+        hasHybridReceipts: { type: "boolean", default: false },
+        hasCbom: { type: "boolean", default: false },
+        tlsHybridKex: { type: "boolean", default: false },
+      },
+    },
+  },
 ];
 
 function send(msg) {
@@ -93,6 +113,8 @@ async function handleToolCall(name, args = {}) {
       return await auditRepository(args.directory, args);
     case "verify_celo_skill_package":
       return await verifySkillPackageOnChain(args.skillIdentifier, args);
+    case "audit_celo_pq_readiness":
+      return evaluatePqReadiness({ chain: "celo-mainnet", ...args });
     default:
       throw new Error(`Unknown tool: ${name}`);
   }

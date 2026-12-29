@@ -20,6 +20,21 @@ import {
   assertSafeCounterparty,
   createGuardedX402Fetch,
 } from "./x402-guard.mjs";
+import {
+  detectPqCapabilities,
+  generateWotsKeyPair,
+  signWots,
+  verifyWots,
+  generateHybridSigningKeys,
+  signHybridWotsReceipt,
+  verifyHybridWotsReceipt,
+  signHybridMlDsaReceipt,
+  verifyHybridMlDsaReceipt,
+  encryptHybridHndl,
+  decryptHybridHndl,
+  evaluatePqReadiness,
+  checkPqPayloadBudget,
+} from "./pq-security.mjs";
 
 export {
   NETWORKS,
@@ -45,6 +60,19 @@ export {
   extractAgentIdFromHeaders,
   assertSafeCounterparty,
   createGuardedX402Fetch,
+  detectPqCapabilities,
+  generateWotsKeyPair,
+  signWots,
+  verifyWots,
+  generateHybridSigningKeys,
+  signHybridWotsReceipt,
+  verifyHybridWotsReceipt,
+  signHybridMlDsaReceipt,
+  verifyHybridMlDsaReceipt,
+  encryptHybridHndl,
+  decryptHybridHndl,
+  evaluatePqReadiness,
+  checkPqPayloadBudget,
 };
 
 /**

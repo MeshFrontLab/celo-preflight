@@ -20,13 +20,15 @@
     ".": "./src/index.mjs",
     "./mcp": "./src/mcp-server.mjs",
     "./celo": "./src/celo-chain.mjs",
-    "./x402": "./src/x402-guard.mjs"
+    "./x402": "./src/x402-guard.mjs",
+    "./pq": "./src/pq-security.mjs"
   },
   "files": [
     "bin/",
     "src/",
     "contracts/",
     "artifacts/",
+    "cbom.json",
     "SKILL.md",
     "README.md",
     "LICENSE"

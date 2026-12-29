@@ -104,7 +104,7 @@ test("MCP JSON-RPC server handles initialize, tools/list, and tools/call", async
   assert.equal(initRes.result.serverInfo.name, "celo-preflight-mcp");
 
   const listRes = await handleJsonRpcMessage({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} });
-  assert.equal(listRes.result.tools.length, 4);
+  assert.equal(listRes.result.tools.length, 5);
 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "celo-preflight-mcp-"));
   try {
