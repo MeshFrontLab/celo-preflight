@@ -13,6 +13,7 @@ import {
   getRegistryCounters,
 } from "./celo-chain.mjs";
 import { resolveAgentUri, validateErc8004Manifest, probeEndpoints, hashCanonicalObject } from "./manifest.mjs";
+import { fetchVet402Check } from "./vet402.mjs";
 import { auditRepository } from "./repo-audit.mjs";
 import {
   CounterpartyBlockedError,
@@ -54,6 +55,7 @@ export {
   resolveAgentUri,
   validateErc8004Manifest,
   probeEndpoints,
+  fetchVet402Check,
   hashCanonicalObject,
   auditRepository,
   CounterpartyBlockedError,
@@ -131,10 +133,15 @@ export async function auditAgentOnChain(agentId, options = {}) {
     }
 
     if (!options.offline && !options.skipProbes && schemaResult.endpoints.length > 0) {
-      endpointProbes = await probeEndpoints(schemaResult.endpoints, {
+      const vet402ApiKey = options.vet402ApiKey ?? process.env.VET402_API_KEY;
+      const probeOptions = {
         timeoutMs: options.probeTimeoutMs || 6000,
         maxProbes: options.maxProbes || 4,
-      });
+      };
+      if (options.fetchImpl) probeOptions.fetchImpl = options.fetchImpl;
+      if (vet402ApiKey) probeOptions.vet402ApiKey = vet402ApiKey;
+      if (options.vet402TimeoutMs) probeOptions.vet402TimeoutMs = options.vet402TimeoutMs;
+      endpointProbes = await probeEndpoints(schemaResult.endpoints, probeOptions);
       if (endpointProbes.anyReachable) {
         checksBitmap |= CHECK_BITS.ENDPOINTS_REACHABLE;
       } else {
