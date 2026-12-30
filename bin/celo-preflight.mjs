@@ -8,6 +8,7 @@ import {
   verifySkillPackageOnChain,
   getChainStatus,
 } from "../src/index.mjs";
+import { formatVet402ProbeLines } from "../src/vet402.mjs";
 import { startMcpServer } from "../src/mcp-server.mjs";
 
 function parseArgs(argv) {
@@ -93,6 +94,7 @@ function printAgentReport(r) {
   console.log(`  Score:        ${r.score}/100 | Bitmap: 0x${r.checksBitmap.toString(16)} (${r.checks.join(", ") || "none"})`);
   console.log(`  ManifestHash: ${r.manifestHash}`);
   console.log(`  ReportHash:   ${r.reportHash}`);
+  for (const line of formatVet402ProbeLines(r.endpointProbes)) console.log(line);
   if (r.findings.length > 0) {
     console.log(`  Findings:`);
     for (const f of r.findings) {

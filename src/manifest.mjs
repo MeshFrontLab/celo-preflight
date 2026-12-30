@@ -3,6 +3,7 @@
 
 import zlib from "node:zlib";
 import { keccak256 } from "./abi.mjs";
+import { fetchVet402Check } from "./vet402.mjs";
 
 const PLACEHOLDER_REGEX = /(YOUR_USER|YOUR_REPO|example\.com|localhost|127\.0\.0\.1|TODO|REPLACE_ME)/i;
 const IPFS_GATEWAYS = [
@@ -44,11 +45,11 @@ export function decodeDataUri(uri) {
   return { rawText: text, json: JSON.parse(text), encoding: isGzip ? "data:gzip+base64" : isBase64 ? "data:base64" : "data:plain" };
 }
 
-async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+async function fetchWithTimeout(url, options = {}, timeoutMs = 8000, fetchImpl = globalThis.fetch) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(url, { ...options, signal: controller.signal });
+    return await fetchImpl(url, { ...options, signal: controller.signal });
   } finally {
     clearTimeout(timer);
   }
@@ -275,6 +276,7 @@ export async function probeEndpoints(endpoints, options = {}) {
   let reachableCount = 0;
   let x402Verified = false;
   const maxProbes = Math.min(endpoints.length, options.maxProbes || 4);
+  const fetchImpl = options.fetchImpl || globalThis.fetch;
 
   for (let i = 0; i < maxProbes; i++) {
     const ep = endpoints[i];
@@ -283,7 +285,7 @@ export async function probeEndpoints(endpoints, options = {}) {
       continue;
     }
     try {
-      const res = await fetchWithTimeout(ep.url, { method: "GET", redirect: "follow" }, options.timeoutMs || 6000);
+      const res = await fetchWithTimeout(ep.url, { method: "GET", redirect: "follow" }, options.timeoutMs || 6000, fetchImpl);
       const paymentRequiredHeader =
         res.headers.get("payment-required") ||
         res.headers.get("x-payment-required") ||
@@ -295,13 +297,21 @@ export async function probeEndpoints(endpoints, options = {}) {
       if (is402 && (paymentRequiredHeader.length > 0 || (res.headers.get("content-type") || "").includes("json"))) {
         x402Verified = true;
       }
-      results.push({
+      const row = {
         ...ep,
         ok: isLive,
         status: res.status,
         x402Header: is402,
         error: isLive ? null : `HTTP ${res.status}`,
-      });
+      };
+      if (is402 && options.vet402ApiKey) {
+        row.vet402 = await fetchVet402Check(ep.url, {
+          apiKey: options.vet402ApiKey,
+          fetchImpl,
+          timeoutMs: options.vet402TimeoutMs,
+        });
+      }
+      results.push(row);
     } catch (err) {
       results.push({ ...ep, ok: false, status: 0, x402Header: false, error: err.message });
     }

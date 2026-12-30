@@ -143,6 +143,14 @@ const safeFetch = createGuardedX402Fetch({
     network: "mainnet"
 ```
 
+### vet402 delivery records (optional)
+
+Set `VET402_API_KEY` before `celo-preflight agent` or the MCP tool `audit_celo_agent`. Each probed URL that returns HTTP 402 triggers one [vet402](https://vet402.com) lookup on Celo (`eip155:42220`). JSON adds `endpointProbes.results[].vet402`: `{ "recommendation": "ALLOW" | "WARN" | "BLOCK" | null }` (`null` means no record yet) or `{ "unavailable": true }`. Without the key the CLI and JSON match the prior release.
+
+```bash
+VET402_API_KEY=your_key npx github:MeshFrontLab/celo-preflight agent 9883
+```
+
 ---
 
 ## Smart Contract Security Invariants & Bitmask Spec
